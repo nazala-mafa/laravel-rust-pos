@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import GuestLayout from '../../layouts/GuestLayout';
@@ -45,6 +45,15 @@ export default function Login() {
                     </>
                 )}
             </Form>
+
+            <div className="mt-4 flex flex-col gap-2">
+                <Link href="/auth/google/redirect" className="rounded border px-3 py-2 text-center">
+                    Continue with Google
+                </Link>
+                <Link href="/auth/github/redirect" className="rounded border px-3 py-2 text-center">
+                    Continue with GitHub
+                </Link>
+            </div>
         </>
     );
 }

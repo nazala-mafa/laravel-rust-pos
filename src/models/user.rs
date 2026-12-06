@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+
+use crate::models::SocialAccount;
 
 #[model]
 #[derive(Authenticatable)]
@@ -11,11 +13,14 @@ pub struct User {
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
-    pub password: PasswordHash,
+    pub password: Option<PasswordHash>,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[has_many]
+    pub social_accounts: HasMany<SocialAccount>,
 }
 
 #[factory(User)]

@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 use laravel::{http::middleware::PreventRequestForgery, routing::resource};
 
-use crate::http::handlers::{products, sessions, users, welcome};
+use crate::http::handlers::{products, sessions, social, users, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -10,6 +10,9 @@ pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
         route.post("/login", sessions::store);
+
+        route.get("/auth/{provider}/redirect", social::redirect);
+        route.get("/auth/{provider}/callback", social::callback);
     });
 
     route.middleware(Authenticate).group(|route| {
