@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+
+import AuthLayout from '../../layouts/AuthLayout';
 import Form from './Form';
 
 interface Props {
@@ -12,3 +15,5 @@ export default function Edit({ user }: Props) {
         </div>
     );
 }
+
+Edit.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;

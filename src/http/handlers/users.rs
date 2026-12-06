@@ -27,6 +27,7 @@ pub struct EditUser {
     pub password: Sometimes<String>,
 }
 
+#[laravel::auth::page(home)]
 pub async fn index() -> laravel::Result<Page> {
     let users = User::query()
         .order_by(User::created_at.desc())

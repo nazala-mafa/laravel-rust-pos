@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+
+import AuthLayout from '../../layouts/AuthLayout';
 import Form from './Form';
 
 export default function Create() {
@@ -8,3 +11,5 @@ export default function Create() {
         </div>
     );
 }
+
+Create.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;

@@ -1,4 +1,7 @@
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+
+import AuthLayout from '../../layouts/AuthLayout';
 
 interface Props {
     user: { id: number; name: string; email: string };
@@ -16,3 +19,5 @@ export default function Show({ user }: Props) {
         </div>
     );
 }
+
+Show.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;

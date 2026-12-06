@@ -1,4 +1,7 @@
 import { Link, router } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+
+import AuthLayout from '../../layouts/AuthLayout';
 
 interface User {
     id: number;
@@ -77,3 +80,5 @@ export default function Index({ users }: Props) {
         </div>
     );
 }
+
+Index.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;

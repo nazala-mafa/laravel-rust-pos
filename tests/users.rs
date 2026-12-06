@@ -3,9 +3,9 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn users_are_listed(app: Application) -> laravel::Result<()> {
-    User::factory().create().await?;
+    let user = User::factory().create().await?;
 
-    app.get("/users").await.assert_ok();
+    app.get("/users").acting_as(&user).await.assert_ok();
 
     Ok(())
 }
