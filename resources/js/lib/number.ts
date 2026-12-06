@@ -1,3 +1,6 @@
 export function formatDecimal(value: number | string): string {
-    return Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const number = Number(value);
+    const fractionDigits = Number.isInteger(number) ? 0 : 2;
+
+    return number.toLocaleString(undefined, { minimumFractionDigits: fractionDigits, maximumFractionDigits: 2 });
 }

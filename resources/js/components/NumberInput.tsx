@@ -20,10 +20,12 @@ function format(text: string, decimals: number) {
     };
 }
 
+// Fraction digits appear only when non-zero: "1500.00" -> "1,500", "1500.5" -> "1,500.50".
 function pad(text: string, decimals: number) {
-    const { display, value, fraction, hasPoint } = format(text, decimals);
-    if (value === '' || decimals === 0) return display;
-    return (hasPoint ? display : `${display}.`) + fraction.padEnd(decimals, '0').slice(fraction.length);
+    const { display, value, fraction } = format(text, decimals);
+    if (value === '' || decimals === 0) return display.replace(/\.$/, '');
+    const whole = display.split('.')[0];
+    return /[1-9]/.test(fraction) ? `${whole}.${fraction.padEnd(decimals, '0')}` : whole;
 }
 
 export default function NumberInput({ name, defaultValue, decimals = 2, className = '', onBlur, ...props }: Props) {
