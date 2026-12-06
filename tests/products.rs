@@ -20,13 +20,13 @@ async fn a_product_can_be_created(app: Application) -> laravel::Result<()> {
         .form([
             ("name", "Keyboard"),
             ("description", "Mechanical"),
-            ("price", "250000"),
+            ("price", "250000.50"),
             ("stock", "10"),
         ])
         .await
         .assert_redirect();
 
-    app.assert_database_has("products", json!({ "name": "Keyboard", "price": 250000 }))
+    app.assert_database_has("products", json!({ "name": "Keyboard", "price": "250000.50" }))
         .await;
 
     Ok(())
@@ -119,6 +119,25 @@ async fn product_categories_are_synced_on_update(app: Application) -> laravel::R
         .await;
     app.assert_database_has("products_categories", json!({ "product_category_id": new.id }))
         .await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_product_price_allows_at_most_two_decimal_places(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post("/products")
+        .acting_as(&user)
+        .from("/products/create")
+        .form([
+            ("name", "Keyboard"),
+            ("description", "Mechanical"),
+            ("price", "10.999"),
+            ("stock", "10"),
+        ])
+        .await
+        .assert_redirect_back_with_errors(&["price"]);
 
     Ok(())
 }

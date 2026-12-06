@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import Field from '@/components/Field';
 import GuestLayout from '../../layouts/GuestLayout';
 
 export default function Login() {
@@ -23,16 +24,13 @@ export default function Login() {
                             {errors.email && <span className="text-sm text-red-600">{errors.email}</span>}
                         </label>
 
-                        <label className="flex flex-col gap-1">
-                            Password
-                            <input
-                                type="password"
-                                name="password"
-                                autoComplete="current-password"
-                                className="rounded border px-3 py-2"
-                            />
-                            {errors.password && <span className="text-sm text-red-600">{errors.password}</span>}
-                        </label>
+                        <Field
+                            name="password"
+                            label="Password"
+                            autoComplete="current-password"
+                            type="password"
+                            error={errors.password}
+                        />
 
                         <label className="flex items-center gap-2">
                             <input type="checkbox" name="remember" value="true" />

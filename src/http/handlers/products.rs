@@ -1,5 +1,6 @@
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
+use laravel::numeric::Decimal;
 use laravel::prelude::*;
 
 use crate::models::{Product, ProductCategory};
@@ -11,8 +12,8 @@ pub struct NewProduct {
     pub name: String,
     #[validate(required, max_length(1000))]
     pub description: String,
-    #[validate(required)]
-    pub price: u64,
+    #[validate(required, decimal(0, 2), min_value(0))]
+    pub price: Decimal,
     #[validate(required)]
     pub stock: u32,
     #[fill(skip)]
@@ -28,8 +29,8 @@ pub struct EditProduct {
     pub name: String,
     #[validate(required, max_length(1000))]
     pub description: String,
-    #[validate(required)]
-    pub price: u64,
+    #[validate(required, decimal(0, 2), min_value(0))]
+    pub price: Decimal,
     #[validate(required)]
     pub stock: u32,
     #[fill(skip)]

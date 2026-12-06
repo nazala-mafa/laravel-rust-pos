@@ -1,3 +1,4 @@
+import { formatDecimal } from '@/lib/number';
 import { Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -6,7 +7,7 @@ import AuthLayout from '../../layouts/AuthLayout';
 interface Product {
     id: number;
     name: string;
-    price: number;
+    price: string;
     stock: number;
     categories: { id: number; name: string }[];
 }
@@ -55,7 +56,7 @@ export default function Index({ products }: Props) {
                                     {product.name}
                                 </Link>
                             </td>
-                            <td>{product.price.toLocaleString()}</td>
+                            <td>{formatDecimal(product.price)}</td>
                             <td>{product.stock}</td>
                             <td>{product.categories.map((c) => c.name).join(', ')}</td>
                             <td className="flex justify-end gap-3 py-2">

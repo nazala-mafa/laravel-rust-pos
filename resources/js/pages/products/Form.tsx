@@ -1,5 +1,7 @@
 import { Form as InertiaForm } from '@inertiajs/react';
 
+import Field from '@/components/Field';
+
 interface Category {
     id: number;
     name: string;
@@ -8,7 +10,7 @@ interface Category {
 interface Props {
     action: string;
     method: 'post' | 'put';
-    product?: { name: string; description: string; price: number; stock: number; categories?: Category[] };
+    product?: { name: string; description: string; price: string; stock: number; categories?: Category[] };
     categories: Category[];
     submit: string;
 }
@@ -29,8 +31,21 @@ export default function Form({ action, method, product, categories, submit }: Pr
                         />
                         {errors.description && <span className="text-sm text-red-600">{errors.description}</span>}
                     </label>
-                    <Field name="price" label="Price" type="number" min={0} defaultValue={product?.price} error={errors.price} />
-                    <Field name="stock" label="Stock" type="number" min={0} defaultValue={product?.stock} error={errors.stock} />
+                    <Field
+                        name="price"
+                        label="Price"
+                        type="number"
+                        defaultValue={product?.price}
+                        error={errors.price}
+                    />
+                    <Field
+                        name="stock"
+                        label="Stock"
+                        type="number"
+                        decimals={0}
+                        defaultValue={product?.stock}
+                        error={errors.stock}
+                    />
                     <fieldset className="flex flex-col gap-1">
                         <legend>Categories</legend>
                         {categories.map((category) => (
@@ -52,20 +67,5 @@ export default function Form({ action, method, product, categories, submit }: Pr
                 </>
             )}
         </InertiaForm>
-    );
-}
-
-function Field({
-    name,
-    label,
-    error,
-    ...props
-}: { name: string; label: string; error?: string } & React.ComponentProps<'input'>) {
-    return (
-        <label className="flex flex-col gap-1">
-            {label}
-            <input name={name} className="rounded border px-3 py-2" {...props} />
-            {error && <span className="text-sm text-red-600">{error}</span>}
-        </label>
     );
 }
