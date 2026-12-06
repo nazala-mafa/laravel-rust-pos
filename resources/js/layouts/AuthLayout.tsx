@@ -18,6 +18,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                             {name}
                         </Link>
                         <Link href="/users">Users</Link>
+                        <Link href="/products">Products</Link>
                     </div>
                     <div className="flex items-center gap-4">
                         <span className="text-gray-600">{user.name}</span>

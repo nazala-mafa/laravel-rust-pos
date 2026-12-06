@@ -1,0 +1,36 @@
+use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
+use laravel::time::Timestamp;
+
+use crate::models::ProductCategory;
+
+#[model]
+pub struct Product {
+    pub id: u64,
+    pub name: String,
+    pub description: String,
+    pub price: u64,
+    pub stock: u32,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+
+    #[belongs_to_many(
+        table = "products_categories",
+        foreign_join_key = "product_id",
+        related_join_key = "product_category_id"
+    )]
+    pub categories: BelongsToMany<ProductCategory>,
+}
+
+#[factory(Product)]
+pub struct ProductFactory;
+
+impl ProductFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Product> {
+        create!(Product {
+            name: fake.name(),
+            description: fake.sentence(),
+            price: fake.number(5..100) * 1_000,
+            stock: fake.number(100..150),
+        })
+    }
+}

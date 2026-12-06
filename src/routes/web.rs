@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 use laravel::{http::middleware::PreventRequestForgery, routing::resource};
 
-use crate::http::handlers::{sessions, users, welcome};
+use crate::http::handlers::{products, sessions, users, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -16,6 +16,7 @@ pub fn routes(route: &mut Router) {
         route.post("/logout", sessions::destroy);
 
         resource!(users);
+        resource!(products);
     });
 
     route
