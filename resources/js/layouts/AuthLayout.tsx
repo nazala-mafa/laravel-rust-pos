@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import Toaster from '@/components/Toaster';
+
 type SharedProps = {
     name: string;
     user: { name: string; email: string };
@@ -29,6 +31,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 </nav>
             </header>
             <main>{children}</main>
+            <Toaster />
         </div>
     );
 }

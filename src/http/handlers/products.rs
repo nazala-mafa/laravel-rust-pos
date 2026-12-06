@@ -63,7 +63,7 @@ pub async fn store(Valid(input): Valid<NewProduct>) -> laravel::Result<Redirect>
     let product = create!(Product { ..&input }).await?;
     product.categories().attach(&input.category_ids).await?;
 
-    Ok(redirect!(show, &product))
+    Ok(redirect!(show, &product).with("status", "Product created."))
 }
 
 pub async fn show(mut product: Product) -> laravel::Result<Page> {
@@ -86,11 +86,11 @@ pub async fn update(mut product: Product, Valid(input): Valid<EditProduct>) -> l
     update!(product { ..&input }).await?;
     product.categories().sync(&input.category_ids).await?;
 
-    Ok(redirect!(show, &product))
+    Ok(redirect!(show, &product).with("status", "Product updated."))
 }
 
 pub async fn destroy(product: Product) -> laravel::Result<Redirect> {
     product.delete().await?;
 
-    Ok(redirect!(index))
+    Ok(redirect!(index).with("status", "Product deleted."))
 }

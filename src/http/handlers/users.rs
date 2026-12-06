@@ -45,7 +45,7 @@ pub async fn create() -> Page {
 pub async fn store(Valid(input): Valid<NewUser>) -> laravel::Result<Redirect> {
     let user = create!(User { ..input }).await?;
 
-    Ok(redirect!(show, &user))
+    Ok(redirect!(show, &user).with("status", "User created."))
 }
 
 pub async fn show(user: User) -> Page {
@@ -59,11 +59,11 @@ pub async fn edit(user: User) -> Page {
 pub async fn update(mut user: User, Valid(input): Valid<EditUser>) -> laravel::Result<Redirect> {
     update!(user { ..input }).await?;
 
-    Ok(redirect!(show, &user))
+    Ok(redirect!(show, &user).with("status", "User updated."))
 }
 
 pub async fn destroy(user: User) -> laravel::Result<Redirect> {
     user.delete().await?;
 
-    Ok(redirect!(index))
+    Ok(redirect!(index).with("status", "User deleted."))
 }

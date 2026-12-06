@@ -36,5 +36,5 @@ pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redi
 
     inertia.clear_history();
 
-    Ok(redirect!(create))
+    Ok(redirect!(create).with("status", "You have been logged out."))
 }
