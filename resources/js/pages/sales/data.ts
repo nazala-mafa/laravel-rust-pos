@@ -31,11 +31,13 @@ export const warehouses = ['Gudang Utama', 'Gudang Cabang'];
 
 const active = (store: MasterStore) => store.get().filter((r) => r.active);
 export const methods = () => activeNames(paymentMethodStore.get());
-// Pajak "sudah termasuk" belum didukung perhitungan totals(), jadi hanya yang belum termasuk yang ditawarkan.
+export const TAX_INCLUSIVE = 'Sudah termasuk pajak';
 export const taxes = () =>
-    active(taxStore)
-        .filter((r) => r.mode === 'Belum termasuk pajak')
-        .map((r) => ({ name: String(r.name), rate: Number(r.rate) }));
+    active(taxStore).map((r) => ({
+        name: String(r.name),
+        rate: Number(r.rate),
+        inclusive: r.mode === TAX_INCLUSIVE,
+    }));
 export const returnReasons = () =>
     active(returnReasonStore).map((r) => ({ name: String(r.name), restock: r.restock === RESTOCK }));
 
@@ -111,13 +113,16 @@ export const imageOf = (sku: string) => products.find((p) => p.label === sku)?.i
 export const customerOf = (name: string) => customers.find((c) => c.name === name);
 
 // Kanal dengan Price List menggantikan harga kelompok pelanggan; tanpa kanal, harga mengikuti kelompoknya.
-export const unitPrice = (sku: string, customer: string, channel?: string) => {
+// Price List yang belum berlaku pada `date` diabaikan sehingga harga kembali ke harga dasar.
+export const unitPrice = (sku: string, customer: string, channel?: string, date?: string) => {
     const base = products.find((p) => p.label === sku)?.price ?? 0;
     const group = customerOf(customer)?.group;
     const priceList =
         channelStore.get().find((c) => c.name === channel)?.priceList ??
         customerGroupStore.get().find((g) => g.name === group)?.priceList;
-    const discount = Number(priceListStore.get().find((p) => p.name === priceList)?.discount ?? 0);
+    const list = priceListStore.get().find((p) => p.name === priceList);
+    const started = !date || !list?.validFrom || String(list.validFrom) <= date;
+    const discount = started ? Number(list?.discount ?? 0) : 0;
     return Math.round(base * (1 - discount / 100));
 };
 
@@ -186,7 +191,7 @@ export const ruleOf = (line: Line, pricing: Pricing) =>
 export const lineTotal = (line: Line, pricing: Pricing) =>
     round(
         line.qty *
-            unitPrice(line.sku, pricing.customer, pricing.channel) *
+            unitPrice(line.sku, pricing.customer, pricing.channel, pricing.date) *
             (1 - Number(ruleOf(line, pricing)?.discount ?? 0) / 100) *
             (1 - line.discount / 100),
     );
@@ -200,12 +205,14 @@ export const discountOf = (subtotal: number, discountType?: string) => {
     );
 };
 
-export function totals(lines: Line[], pricing: Pricing, taxRate: number) {
+// `inclusive`: harga sudah memuat pajak, jadi pajak diambil dari dalam harga dan tidak menambah total.
+export function totals(lines: Line[], pricing: Pricing, taxRate: number, inclusive = false) {
     const subtotal = round(lines.reduce((sum, line) => sum + lineTotal(line, pricing), 0));
     const discount = discountOf(subtotal, pricing.discountType);
-    const tax = round(((subtotal - discount) * taxRate) / 100);
+    const net = subtotal - discount;
+    const tax = round(inclusive ? (net * taxRate) / (100 + taxRate) : (net * taxRate) / 100);
     // Penukaran poin mengurangi total tagihan setelah pajak, dibatasi tidak melebihi tagihan.
-    const beforePoints = round(subtotal - discount + tax);
+    const beforePoints = round(inclusive ? net : net + tax);
     const pointsValue = Math.min(beforePoints, round((pricing.redeemPoints ?? 0) * redeemRateOf(pricing.customer)));
     return { subtotal, discount, tax, pointsValue, total: round(beforePoints - pointsValue) };
 }
@@ -251,6 +258,7 @@ export interface Sale {
     billingAddress?: string;
     shippingAddress?: string;
     taxRate: number;
+    taxInclusive?: boolean;
     lines: Line[];
     draft?: boolean;
 }
@@ -328,7 +336,7 @@ export const sales: Sale[] = [
 
 export const saleById = (id: number) => sales.find((s) => s.id === id) ?? sales[0];
 export const saleByNumber = (number: string) => sales.find((s) => s.number === number) ?? sales[0];
-export const totalOf = (sale: Sale) => totals(sale.lines, sale, sale.taxRate).total;
+export const totalOf = (sale: Sale) => totals(sale.lines, sale, sale.taxRate, sale.taxInclusive).total;
 
 export interface Payment {
     id: number;
@@ -411,7 +419,7 @@ export const netUnitPrice = (sale: Sale, line: Line) => {
 export const refundOf = (ret: SaleReturn) => {
     const sale = saleByNumber(ret.sale);
     const line = sale.lines.find((l) => l.sku === ret.sku);
-    return round(ret.qty * (line ? netUnitPrice(sale, line) : 0) * (1 + sale.taxRate / 100));
+    return round(ret.qty * (line ? netUnitPrice(sale, line) : 0) * (sale.taxInclusive ? 1 : 1 + sale.taxRate / 100));
 };
 
 export const commissionOfSale = (sale: Sale) => (sale.draft ? 0 : commissionOf(sale.lines, sale, sale.salesRep));

@@ -41,6 +41,7 @@ import {
     pointsEarned,
     ruleOf,
     skus,
+    TAX_INCLUSIVE,
     taxes as activeTaxes,
     termDays,
     today,
@@ -121,7 +122,9 @@ export default function Form({ sale }: { sale?: Sale }) {
     const [redeem, setRedeem] = useState(sale?.redeemPoints ?? 0);
     const redeemPoints = program ? Math.min(redeem, profile?.points ?? 0) : 0;
     const pricing = { customer, channel, date, discountType: discountName || undefined, redeemPoints };
-    const [tax, setTax] = useState(taxes.find((t) => t.rate === sale?.taxRate)?.name ?? taxes[0].name);
+    const [tax, setTax] = useState(
+        taxes.find((t) => t.rate === sale?.taxRate && t.inclusive === !!sale?.taxInclusive)?.name ?? taxes[0].name,
+    );
     const [rows, setRows] = useState<Row[]>(
         sale
             ? sale.lines.map((line, key) => ({ ...line, key, v: 0 }))
@@ -149,8 +152,9 @@ export default function Form({ sale }: { sale?: Sale }) {
         );
     };
 
-    const rate = taxes.find((t) => t.name === tax)?.rate ?? 0; // tanpa pajak = 0
-    const sum = totals(rows, pricing, rate);
+    const taxOption = taxes.find((t) => t.name === tax);
+    const rate = taxOption?.rate ?? 0; // tanpa pajak = 0
+    const sum = totals(rows, pricing, rate, taxOption?.inclusive);
     const overLimit =
         !!profile &&
         termDays(term) > 0 &&
@@ -213,7 +217,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                                     <ProductCatalog
                                         items={catalog.map((item) => ({
                                             ...item,
-                                            price: unitPrice(item.sku, customer, channel),
+                                            price: unitPrice(item.sku, customer, channel, date),
                                         }))}
                                         pageSize={settings.pageSize}
                                         showImage={settings.showImage}
@@ -255,7 +259,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                                         >
                                             <p className="font-medium">{row.sku}</p>
                                             <span className="text-sm text-gray-500">
-                                                Harga {formatDecimal(unitPrice(row.sku, customer, channel))}
+                                                Harga {formatDecimal(unitPrice(row.sku, customer, channel, date))}
                                             </span>
                                             {ruleOf(row, pricing) && (
                                                 <span className="block text-sm text-teal-700">
@@ -697,9 +701,15 @@ export default function Form({ sale }: { sale?: Sale }) {
                 fields={[
                     { name: 'name', label: 'Nama pajak' },
                     { name: 'rate', label: 'Tarif (%)', type: 'number' },
+                    {
+                        name: 'mode',
+                        label: 'Harga',
+                        type: 'select',
+                        options: ['Belum termasuk pajak', TAX_INCLUSIVE],
+                    },
                 ]}
                 onClose={() => setQuick(undefined)}
-                onSave={({ name, rate }) => {
+                onSave={({ name, rate, mode }) => {
                     taxStore.set([
                         ...taxStore.get(),
                         {
@@ -707,7 +717,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                             active: true,
                             name: name.trim(),
                             rate: Math.min(100, Number(rate)),
-                            mode: 'Belum termasuk pajak',
+                            mode: mode || 'Belum termasuk pajak',
                         },
                     ]);
                     setTax(name.trim());

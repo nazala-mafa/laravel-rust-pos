@@ -36,7 +36,8 @@ export default function Form({ ret }: { ret?: SaleReturn }) {
     const restock = reasons.find((r) => r.name === reason)?.restock;
 
     const refund = sale.lines.reduce(
-        (sum, line, i) => sum + (qtys[i] ?? 0) * netUnitPrice(sale, line) * (1 + sale.taxRate / 100),
+        (sum, line, i) =>
+            sum + (qtys[i] ?? 0) * netUnitPrice(sale, line) * (sale.taxInclusive ? 1 : 1 + sale.taxRate / 100),
         0,
     );
 

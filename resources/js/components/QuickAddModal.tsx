@@ -6,7 +6,8 @@ import PhoneInput from '@/components/PhoneInput';
 export interface QuickField {
     name: string;
     label: string;
-    type?: 'text' | 'number' | 'tel';
+    type?: 'text' | 'number' | 'tel' | 'select';
+    options?: string[];
     required?: boolean;
 }
 
@@ -31,7 +32,7 @@ export default function QuickAddModal({ open, title, fields, onSave, onClose }: 
     };
 
     const save = () => {
-        if (fields.some((f) => f.required !== false && !values[f.name]?.trim())) {
+        if (fields.some((f) => f.type !== 'select' && f.required !== false && !values[f.name]?.trim())) {
             setError('Lengkapi semua kolom.');
             return;
         }
@@ -58,6 +59,16 @@ export default function QuickAddModal({ open, title, fields, onSave, onClose }: 
                                 autoFocus={i === 0}
                                 onValueChange={(value) => setValues({ ...values, [field.name]: value })}
                             />
+                        ) : field.type === 'select' ? (
+                            <select
+                                value={values[field.name] ?? field.options?.[0] ?? ''}
+                                onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}
+                                className="rounded border px-3 py-2"
+                            >
+                                {field.options?.map((option) => (
+                                    <option key={option}>{option}</option>
+                                ))}
+                            </select>
                         ) : (
                             <input
                                 autoFocus={i === 0}

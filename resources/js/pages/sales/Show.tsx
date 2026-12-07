@@ -26,7 +26,7 @@ import {
 export default function Show() {
     const id = Number(new URL(usePage().url, 'http://x').searchParams.get('id'));
     const sale = saleById(id);
-    const sum = totals(sale.lines, sale, sale.taxRate);
+    const sum = totals(sale.lines, sale, sale.taxRate, sale.taxInclusive);
     const status = statusOf(sale);
 
     return (
@@ -110,7 +110,7 @@ export default function Show() {
                                 <td className="py-2">{line.sku}</td>
                                 <td className="py-2 text-right tabular-nums">{formatDecimal(line.qty)}</td>
                                 <td className="py-2 text-right tabular-nums">
-                                    {formatDecimal(unitPrice(line.sku, sale.customer, sale.channel))}
+                                    {formatDecimal(unitPrice(line.sku, sale.customer, sale.channel, sale.date))}
                                 </td>
                                 <td className="py-2 text-right tabular-nums">
                                     {formatDecimal(line.discount)}%
@@ -136,7 +136,9 @@ export default function Show() {
                             <dd className="text-right tabular-nums">−{formatDecimal(sum.discount)}</dd>
                         </>
                     )}
-                    <dt className="text-gray-500">Pajak {formatDecimal(sale.taxRate)}%</dt>
+                    <dt className="text-gray-500">
+                        Pajak {formatDecimal(sale.taxRate)}%{sale.taxInclusive ? ' (termasuk)' : ''}
+                    </dt>
                     <dd className="text-right tabular-nums">{formatDecimal(sum.tax)}</dd>
                     {sum.pointsValue > 0 && (
                         <>
