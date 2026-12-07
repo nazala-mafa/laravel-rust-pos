@@ -27,6 +27,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/app/dashboard", pages::dashboard);
         route.get("/app/desain-sistem", pages::design_system);
+        route.get("/app/persediaan/saldo-stok", pages::stock_balance);
         route.get("/app/persediaan/kartu-stok", pages::stock_card);
         route.get("/app/persediaan/rekonsiliasi", pages::inventory_reconciliation);
         route.get("/app/{module}/{menu}", pages::show);

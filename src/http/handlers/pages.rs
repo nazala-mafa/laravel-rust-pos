@@ -19,3 +19,7 @@ pub async fn inventory_reconciliation() -> Page {
 pub async fn stock_card() -> Page {
     inertia::render("inventory/StockCard", props! {})
 }
+
+pub async fn stock_balance() -> Page {
+    inertia::render("inventory/StockBalance", props! {})
+}
