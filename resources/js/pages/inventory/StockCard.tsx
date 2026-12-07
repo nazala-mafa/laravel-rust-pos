@@ -1,7 +1,8 @@
 import DataTable, { type Column } from '@/components/DataTable';
+import DateRangePicker, { type DateRange } from '@/components/DateRangePicker';
 import PageHeader from '@/components/PageHeader';
 import { formatDecimal } from '@/lib/number';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import AuthLayout from '../../layouts/AuthLayout';
 
@@ -76,6 +77,7 @@ const kindStyle: Record<Kind, string> = {
 };
 
 export default function StockCard() {
+    const [range, setRange] = useState<DateRange>({ from: '2026-12-01', to: '2026-12-07' });
     const totalIn = movements
         .filter((m) => m.quantity > 0 && m.reference !== 'SALDO-AWAL')
         .reduce((sum, m) => sum + m.quantity, 0);
@@ -139,14 +141,10 @@ export default function StockCard() {
                         ))}
                     </select>
                 </label>
-                <label className="flex flex-col gap-1 text-sm">
-                    Dari tanggal
-                    <input type="date" defaultValue="2026-12-01" className="control" />
-                </label>
-                <label className="flex flex-col gap-1 text-sm">
-                    Sampai tanggal
-                    <input type="date" defaultValue="2026-12-07" className="control" />
-                </label>
+                <div className="flex flex-col gap-1 text-sm">
+                    Periode
+                    <DateRangePicker value={range} onChange={setRange} />
+                </div>
                 <button type="button" className="btn-primary">
                     Terapkan
                 </button>
