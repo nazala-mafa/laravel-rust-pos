@@ -3,7 +3,9 @@ use laravel::prelude::*;
 use laravel::routing::Action;
 use laravel::{http::middleware::PreventRequestForgery, routing::resource};
 
-use crate::http::handlers::{pages, product_categories, products, sessions, social, units, users, warehouses, welcome};
+use crate::http::handlers::{
+    pages, product_categories, products, profile, sessions, social, units, users, warehouses, welcome,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -11,6 +13,8 @@ pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
         route.post("/login", sessions::store);
+        route.get("/login/two-factor", sessions::challenge);
+        route.post("/login/two-factor", sessions::verify);
 
         route.get("/auth/{provider}/redirect", social::redirect);
         route.get("/auth/{provider}/callback", social::callback);
@@ -85,7 +89,14 @@ pub fn routes(route: &mut Router) {
         route.get("/app/laporan/tutup-periode", pages::period_close);
         route.get("/app/laporan/audit-trail", pages::audit_trail);
         route.get("/app/pengaturan/peran-dan-izin", pages::roles);
-        route.get("/app/pengaturan/profil", pages::profile);
+        route.get("/app/pengaturan/profil", profile::show);
+        route.put("/app/pengaturan/profil", profile::update);
+        route.delete("/app/pengaturan/profil", profile::destroy);
+        route.put("/app/pengaturan/profil/kata-sandi", profile::update_password);
+        route.delete("/app/pengaturan/profil/sesi", profile::destroy_other_sessions);
+        route.post("/app/pengaturan/profil/dua-faktor", profile::enable_two_factor);
+        route.put("/app/pengaturan/profil/dua-faktor", profile::confirm_two_factor);
+        route.delete("/app/pengaturan/profil/dua-faktor", profile::disable_two_factor);
         route.get("/app/{module}/{menu}", pages::show);
     });
 

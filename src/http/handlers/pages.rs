@@ -231,7 +231,3 @@ pub async fn audit_trail() -> Page {
 pub async fn roles() -> Page {
     inertia::render("roles/Index", props! {})
 }
-
-pub async fn profile() -> Page {
-    inertia::render("profile/Index", props! {})
-}

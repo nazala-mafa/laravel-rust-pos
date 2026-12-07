@@ -1,0 +1,7 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>Email akun diubah</h1>
+    <p>Email akun Anda diubah menjadi <strong>{{ new_email }}</strong>.</p>
+    <p>Jika ini bukan Anda, segera hubungi administrator.</p>
+{% endblock %}

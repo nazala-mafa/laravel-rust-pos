@@ -1,13 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
+import Avatar from '@/components/Avatar';
 import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import Toaster from '@/components/Toaster';
 
 type SharedProps = {
     name: string;
-    user: { name: string; email: string };
+    user: { name: string; email: string; avatar?: string | null };
 };
 
 import { findCurrent, isActive, modules } from '@/lib/navigation';
@@ -62,12 +63,9 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                     >
                         Keluar
                     </Link>
-                    <span
-                        aria-hidden
-                        className="flex size-8 items-center justify-center rounded-full bg-teal-700 text-sm font-medium text-white"
-                    >
-                        {user.name.charAt(0).toUpperCase()}
-                    </span>
+                    <Link href="/app/pengaturan/profil" aria-label="Profil">
+                        <Avatar user={user} />
+                    </Link>
                 </div>
             </header>
 

@@ -3,14 +3,18 @@ use laravel::auth::social::{self, Provider};
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
-use crate::http::handlers::{sessions, users};
+use crate::http::handlers::sessions;
 use crate::models::{SocialAccount, User};
 
 pub async fn redirect(Params(provider): Params<Provider>) -> laravel::Result<Redirect> {
     social::redirect(provider)
 }
 
-pub async fn callback(Params(provider): Params<Provider>, auth: Auth<User>) -> laravel::Result<Redirect> {
+pub async fn callback(
+    Params(provider): Params<Provider>,
+    auth: Auth<User>,
+    session: Session,
+) -> laravel::Result<Redirect> {
     let profile = match social::user(provider).await {
         Ok(profile) => profile,
         Err(social::Error::Denied) => return Ok(redirect!(sessions::create)),
@@ -21,9 +25,7 @@ pub async fn callback(Params(provider): Params<Provider>, auth: Auth<User>) -> l
         return Ok(redirect!(sessions::create).with("error", "We couldn't confirm your email address."));
     };
 
-    auth.login(&user).remember(true).await?;
-
-    Ok(Redirect::intended(users::index, ()))
+    sessions::log_in(&auth, &session, user, true).await
 }
 
 async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<User>> {

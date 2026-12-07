@@ -1,6 +1,7 @@
 pub mod pages;
 pub mod product_categories;
 pub mod products;
+pub mod profile;
 pub mod sessions;
 pub mod social;
 pub mod units;
