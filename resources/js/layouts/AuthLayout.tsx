@@ -1,10 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
-import Avatar from '@/components/Avatar';
 import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import Toaster from '@/components/Toaster';
+import UserMenu from '@/components/UserMenu';
 
 type SharedProps = {
     name: string;
@@ -52,20 +52,9 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                     <Logo className="h-8" />
                 </Link>
 
-                <div className="flex items-center justify-end gap-3">
+                <div className="flex items-center justify-end gap-2">
                     <ThemeToggle />
-                    <span className="hidden text-sm text-gray-600 sm:inline">{user.name}</span>
-                    <Link
-                        href="/logout"
-                        method="post"
-                        as="button"
-                        className="hover-tint rounded px-2 py-1 text-sm text-gray-500"
-                    >
-                        Keluar
-                    </Link>
-                    <Link href="/app/pengaturan/profil" aria-label="Profil">
-                        <Avatar user={user} />
-                    </Link>
+                    <UserMenu user={user} />
                 </div>
             </header>
 
