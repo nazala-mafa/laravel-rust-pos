@@ -1,6 +1,8 @@
 import { Form as InertiaForm } from '@inertiajs/react';
 
 import Field from '@/components/Field';
+import FormActions from '@/components/FormActions';
+import FormLayout from '@/components/FormLayout';
 
 interface Props {
     action: string;
@@ -17,18 +19,25 @@ export default function Form({ action, method, user, submit }: Props) {
             transform={(data) =>
                 data.password ? data : { ...data, password: undefined, password_confirmation: undefined }
             }
-            className="flex flex-col gap-4"
         >
             {({ errors, processing }) => (
-                <>
-                    <Field name="name" label="Name" defaultValue={user?.name} error={errors.name} />
-                    <Field name="email" label="Email" type="email" defaultValue={user?.email} error={errors.email} />
-                    <Field name="password" label="Password" type="password" error={errors.password} />
-                    <Field name="password_confirmation" label="Confirm password" type="password" />
-                    <button type="submit" disabled={processing} className="btn-primary">
-                        {submit}
-                    </button>
-                </>
+                <FormLayout
+                    main={
+                        <>
+                            <Field name="name" label="Nama" defaultValue={user?.name} error={errors.name} />
+                            <Field
+                                name="email"
+                                label="Email"
+                                type="email"
+                                defaultValue={user?.email}
+                                error={errors.email}
+                            />
+                            <Field name="password" label="Kata sandi" type="password" error={errors.password} />
+                            <Field name="password_confirmation" label="Konfirmasi kata sandi" type="password" />
+                        </>
+                    }
+                    aside={<FormActions submit={submit} processing={processing} cancelHref="/users" />}
+                />
             )}
         </InertiaForm>
     );

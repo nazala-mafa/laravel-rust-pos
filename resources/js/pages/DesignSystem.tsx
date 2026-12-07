@@ -4,6 +4,9 @@ import { toast } from 'sonner';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import Dropdown, { DropdownCheckbox, DropdownItem } from '@/components/Dropdown';
 import Field from '@/components/Field';
+import FormActions from '@/components/FormActions';
+import FormLayout from '@/components/FormLayout';
+import FormPanel from '@/components/FormPanel';
 import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { formatDecimal } from '@/lib/number';
@@ -79,10 +82,10 @@ const colors = [
 ];
 
 const widths = [
-    { name: 'sm', px: 576, use: 'Form tambah/ubah' },
+    { name: 'sm', px: 576, use: 'Tersedia' },
     { name: 'md', px: 768, use: 'Detail' },
     { name: 'lg', px: 1024, use: 'Tersedia' },
-    { name: 'xl', px: 1280, use: 'Tersedia' },
+    { name: 'xl', px: 1280, use: 'Form tambah/ubah (dua panel)' },
     { name: '2xl', px: 1536, use: 'Default, tabel data' },
 ];
 
@@ -257,18 +260,32 @@ export default function DesignSystem() {
 
             <Section
                 title="Form"
-                description="Field membungkus label, input, dan pesan galat. Password dan angka punya input khusus."
+                description="Dua panel ala editor WordPress: isi form di kiri, panel samping (aksi, kategori, dll.) di kanan via FormLayout, FormPanel, FormActions (Batal kiri, simpan kanan). Kategori memakai CategoryPicker dengan tambah cepat lewat Modal."
             >
-                <div className="max-w-xl">
-                    <Card>
-                        <div className="flex flex-col gap-4">
+                <FormLayout
+                    main={
+                        <>
                             <Field name="nama" label="Teks" placeholder="Nama produk" />
                             <Field name="password" label="Kata sandi" type="password" defaultValue="rahasia123" />
                             <Field name="harga" label="Angka (pemisah ribuan)" type="number" defaultValue="1500000" />
                             <Field name="galat" label="Dengan galat" defaultValue="" error="Kolom ini wajib diisi." />
-                        </div>
-                    </Card>
-                </div>
+                        </>
+                    }
+                    aside={
+                        <>
+                            <FormActions submit="Simpan" processing={false} cancelHref="#" />
+                            <FormPanel title="Kategori">
+                                <label className="flex items-center gap-2">
+                                    <input type="checkbox" defaultChecked /> Minuman
+                                </label>
+                                <label className="flex items-center gap-2">
+                                    <input type="checkbox" /> Makanan
+                                </label>
+                                <span className="text-sm text-teal-700">+ Tambah kategori (popup)</span>
+                            </FormPanel>
+                        </>
+                    }
+                />
             </Section>
 
             <Section

@@ -10,10 +10,10 @@ interface Props {
 export default function Create({ categories }: Props) {
     return (
         <div className="p-6">
-            <h1 className="mb-4 text-2xl font-semibold">New product</h1>
-            <Form action="/products" method="post" categories={categories} submit="Create" />
+            <h1 className="mb-4 text-2xl font-semibold">Produk baru</h1>
+            <Form action="/products" method="post" categories={categories} submit="Buat" />
         </div>
     );
 }
 
-Create.layout = (page: ReactNode) => <AuthLayout width="sm">{page}</AuthLayout>;
+Create.layout = (page: ReactNode) => <AuthLayout width="xl">{page}</AuthLayout>;

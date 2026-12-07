@@ -7,7 +7,7 @@ import GuestLayout from '../../layouts/GuestLayout';
 export default function Login() {
     return (
         <>
-            <h1 className="mb-4 text-2xl font-semibold">Log in</h1>
+            <h1 className="mb-4 text-2xl font-semibold">Masuk</h1>
 
             <Form action="/login" method="post" resetOnSuccess={['password']} className="flex flex-col gap-4">
                 {({ errors, processing }) => (
@@ -26,7 +26,7 @@ export default function Login() {
 
                         <Field
                             name="password"
-                            label="Password"
+                            label="Kata sandi"
                             autoComplete="current-password"
                             type="password"
                             error={errors.password}
@@ -34,11 +34,11 @@ export default function Login() {
 
                         <label className="flex items-center gap-2">
                             <input type="checkbox" name="remember" value="true" />
-                            Remember me
+                            Ingat saya
                         </label>
 
                         <button type="submit" disabled={processing} className="btn-primary">
-                            Log in
+                            Masuk
                         </button>
                     </>
                 )}
@@ -46,10 +46,10 @@ export default function Login() {
 
             <div className="mt-4 flex flex-col gap-2">
                 <Link href="/auth/google/redirect" className="rounded border px-3 py-2 text-center">
-                    Continue with Google
+                    Lanjutkan dengan Google
                 </Link>
                 <Link href="/auth/github/redirect" className="rounded border px-3 py-2 text-center">
-                    Continue with GitHub
+                    Lanjutkan dengan GitHub
                 </Link>
             </div>
         </>

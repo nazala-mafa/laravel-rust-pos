@@ -162,3 +162,22 @@ async fn a_product_price_allows_at_most_two_decimal_places(app: Application) -> 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_category_can_be_created_quickly(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post("/product-categories")
+        .acting_as(&user)
+        .form([("name", "Home Office")])
+        .await
+        .assert_redirect();
+
+    app.assert_database_has(
+        "product_categories",
+        json!({ "name": "Home Office", "slug": "home-office" }),
+    )
+    .await;
+
+    Ok(())
+}

@@ -18,16 +18,16 @@ interface Props {
 export default function Edit({ product, categories }: Props) {
     return (
         <div className="p-6">
-            <h1 className="mb-4 text-2xl font-semibold">Edit {product.name}</h1>
+            <h1 className="mb-4 text-2xl font-semibold">Ubah {product.name}</h1>
             <Form
                 action={`/products/${product.id}`}
                 method="put"
                 product={product}
                 categories={categories}
-                submit="Save"
+                submit="Simpan"
             />
         </div>
     );
 }
 
-Edit.layout = (page: ReactNode) => <AuthLayout width="sm">{page}</AuthLayout>;
+Edit.layout = (page: ReactNode) => <AuthLayout width="xl">{page}</AuthLayout>;

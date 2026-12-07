@@ -60,7 +60,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                         as="button"
                         className="hover-tint rounded px-2 py-1 text-sm text-gray-500"
                     >
-                        Log out
+                        Keluar
                     </Link>
                     <span
                         aria-hidden

@@ -1,4 +1,5 @@
 pub mod pages;
+pub mod product_categories;
 pub mod products;
 pub mod sessions;
 pub mod social;

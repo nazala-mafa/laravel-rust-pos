@@ -21,16 +21,16 @@ export default function Show({ product }: Props) {
             <h1 className="text-2xl font-semibold">{product.name}</h1>
             <p className="mb-4 text-gray-600">{product.description}</p>
             <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-                <dt className="text-gray-500">Price</dt>
+                <dt className="text-gray-500">Harga</dt>
                 <dd>{formatDecimal(product.price)}</dd>
-                <dt className="text-gray-500">Stock</dt>
+                <dt className="text-gray-500">Stok</dt>
                 <dd>{product.stock}</dd>
-                <dt className="text-gray-500">Categories</dt>
+                <dt className="text-gray-500">Kategori</dt>
                 <dd>{product.categories.map((c) => c.name).join(', ') || '-'}</dd>
             </dl>
             <div className="flex gap-3">
-                <Link href={`/products/${product.id}/edit`}>Edit</Link>
-                <Link href="/products">Back</Link>
+                <Link href={`/products/${product.id}/edit`}>Ubah</Link>
+                <Link href="/products">Kembali</Link>
             </div>
         </div>
     );
