@@ -12,6 +12,27 @@ async fn products_are_listed(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn the_list_size_can_be_chosen(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    Product::factory().count(7).create().await?;
+
+    app.get("/products?per_page=5")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("products.per_page", 5)
+        .equals("products.total", 7);
+
+    app.get("/products?per_page=1000")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("products.per_page", 10);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_product_can_be_created(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 

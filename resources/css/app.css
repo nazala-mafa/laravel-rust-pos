@@ -12,3 +12,46 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+/* Standar hover: elemen interaktif berubah ke teal (warna merek, sama dengan menu aktif). */
+@utility hover-tint {
+    transition-property: color, background-color;
+    transition-duration: 120ms;
+
+    &:hover {
+        background-color: var(--color-teal-50);
+        color: var(--color-teal-800);
+    }
+}
+
+/* Hover untuk baris tabel: hanya latar, teks tidak berubah. */
+@utility hover-row {
+    &:hover {
+        background-color: var(--color-teal-50);
+    }
+}
+
+/* Tombol/pemilih berbingkai (trigger dropdown, select). */
+@utility control {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-gray-200);
+    background-color: white;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: 120ms;
+
+    &:hover {
+        background-color: var(--color-teal-50);
+        color: var(--color-teal-800);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-teal-600);
+        outline-offset: 1px;
+    }
+}

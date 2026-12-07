@@ -3,6 +3,7 @@ use laravel::model::{create, update};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
 
+use super::ListQuery;
 use crate::models::{Product, ProductCategory};
 
 #[laravel::input(fills = Product)]
@@ -39,13 +40,14 @@ pub struct EditProduct {
     pub category_ids: Vec<u64>,
 }
 
-pub async fn index() -> laravel::Result<Page> {
+pub async fn index(Query(list): Query<ListQuery>) -> laravel::Result<Page> {
     let products = Product::query()
         .with(Product::categories)
         .order_by(Product::created_at.desc())
         .order_by(Product::id.desc())
-        .paginate(10)
-        .await?;
+        .paginate(list.per_page)
+        .await?
+        .with_query_string();
 
     Ok(inertia::render("products/Index", props! { products }))
 }

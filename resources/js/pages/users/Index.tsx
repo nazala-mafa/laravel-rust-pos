@@ -1,4 +1,4 @@
-import DataTable, { type Column } from '@/components/DataTable';
+import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import { Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -10,14 +10,8 @@ interface User {
     email: string;
 }
 
-interface PaginationLink {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
 interface Props {
-    users: { data: User[]; links: PaginationLink[] };
+    users: Paginator<User>;
 }
 
 export default function Index({ users }: Props) {
@@ -64,25 +58,10 @@ export default function Index({ users }: Props) {
 
             <DataTable
                 columns={columns}
-                rows={users.data}
+                paginator={users}
                 rowKey={(user) => user.id}
                 searchPlaceholder="Cari pengguna…"
             />
-
-            <nav className="mt-4 flex gap-2">
-                {users.links.map((link, index) =>
-                    link.url ? (
-                        <Link
-                            key={index}
-                            href={link.url}
-                            className={link.active ? 'font-bold' : ''}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
-                    ) : (
-                        <span key={index} dangerouslySetInnerHTML={{ __html: link.label }} />
-                    ),
-                )}
-            </nav>
         </div>
     );
 }

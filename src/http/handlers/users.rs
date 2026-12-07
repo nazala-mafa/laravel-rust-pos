@@ -3,6 +3,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::Sometimes;
 
+use super::ListQuery;
 use crate::models::User;
 
 #[laravel::input(fills = User)]
@@ -28,12 +29,13 @@ pub struct EditUser {
 }
 
 #[laravel::auth::page(home)]
-pub async fn index() -> laravel::Result<Page> {
+pub async fn index(Query(list): Query<ListQuery>) -> laravel::Result<Page> {
     let users = User::query()
         .order_by(User::created_at.desc())
         .order_by(User::id.desc())
-        .paginate(10)
-        .await?;
+        .paginate(list.per_page)
+        .await?
+        .with_query_string();
 
     Ok(inertia::render("users/Index", props! { users }))
 }

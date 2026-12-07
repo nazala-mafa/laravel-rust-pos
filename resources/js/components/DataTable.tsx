@@ -1,5 +1,9 @@
 import { exportCsv, exportExcel } from '@/lib/export';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { useMemo, useState, type ReactNode } from 'react';
+
+import Dropdown, { DropdownCheckbox, DropdownItem } from '@/components/Dropdown';
+import Select from '@/components/Select';
 
 export interface Column<T> {
     key: string;
@@ -13,9 +17,20 @@ export interface Column<T> {
     hidden?: boolean;
 }
 
+export interface Paginator<T> {
+    data: T[];
+    links: { url: string | null; label: string; active: boolean }[];
+    from: number | null;
+    to: number | null;
+    total: number;
+    per_page: number;
+}
+
+const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
 interface Props<T> {
     columns: Column<T>[];
-    rows: T[];
+    paginator: Paginator<T>;
     rowKey: (row: T) => string | number;
     searchPlaceholder?: string;
     // Nama file hasil export (tanpa ekstensi).
@@ -24,38 +39,15 @@ interface Props<T> {
 
 export default function DataTable<T>({
     columns,
-    rows,
+    paginator,
     rowKey,
     searchPlaceholder = 'Cari…',
     exportName = 'ekspor',
 }: Props<T>) {
+    const rows = paginator.data;
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null);
     const [hidden, setHidden] = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.key)));
-    const [pickerOpen, setPickerOpen] = useState(false);
-    const [exportOpen, setExportOpen] = useState(false);
-    const menus = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const close = () => {
-            setPickerOpen(false);
-            setExportOpen(false);
-        };
-        const onPointerDown = (event: MouseEvent) => {
-            if (!menus.current?.contains(event.target as Node)) close();
-        };
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') close();
-        };
-
-        document.addEventListener('mousedown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-
-        return () => {
-            document.removeEventListener('mousedown', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, []);
 
     const valueOf = (column: Column<T>, row: T) =>
         column.value ? column.value(row) : (row as Record<string, unknown>)[column.key];
@@ -95,14 +87,15 @@ export default function DataTable<T>({
 
     // Export mengikuti hasil filter, urutan, dan kolom yang sedang tampil.
     const exportable = visible.filter((c) => !c.fixed);
-    const runExport = (action: typeof exportCsv) => {
-        setExportOpen(false);
+    const runExport = (action: typeof exportCsv) =>
         action(
             exportName,
             exportable.map((c) => c.label),
             shown.map((row) => exportable.map((c) => valueOf(c, row) as string | number)),
         );
-    };
+
+    const changePerPage = (perPage: number) =>
+        router.get(window.location.pathname, { per_page: perPage }, { preserveScroll: true });
 
     const toggleSort = (key: string) =>
         setSort((current) =>
@@ -128,63 +121,42 @@ export default function DataTable<T>({
                     className="w-full max-w-xs rounded-md border bg-white px-3 py-2 text-sm"
                 />
 
-                <div ref={menus} className="relative flex gap-2">
-                    <div className="relative">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setPickerOpen(false);
-                                setExportOpen((open) => !open);
-                            }}
-                            className="rounded-md border bg-white px-3 py-2 text-sm"
-                        >
-                            Ekspor ▾
-                        </button>
-                        {exportOpen && (
-                            <div className="absolute right-0 z-10 mt-1 w-36 rounded-md border bg-white py-1 shadow-md">
-                                <button
-                                    type="button"
-                                    onClick={() => runExport(exportCsv)}
-                                    className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50"
+                <div className="flex gap-2">
+                    <Dropdown label="Ekspor" width="w-36">
+                        {(close) => (
+                            <>
+                                <DropdownItem
+                                    onClick={() => {
+                                        close();
+                                        runExport(exportCsv);
+                                    }}
                                 >
                                     CSV
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => runExport(exportExcel)}
-                                    className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50"
+                                </DropdownItem>
+                                <DropdownItem
+                                    onClick={() => {
+                                        close();
+                                        runExport(exportExcel);
+                                    }}
                                 >
                                     Excel
-                                </button>
-                            </div>
+                                </DropdownItem>
+                            </>
                         )}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setExportOpen(false);
-                            setPickerOpen((open) => !open);
-                        }}
-                        className="rounded-md border bg-white px-3 py-2 text-sm"
-                    >
-                        Kolom
-                    </button>
-                    {pickerOpen && (
-                        <div className="absolute right-0 z-10 mt-1 w-48 rounded-md border bg-white p-2 shadow-md">
-                            {columns
-                                .filter((c) => !c.fixed)
-                                .map((c) => (
-                                    <label key={c.key} className="flex items-center gap-2 px-2 py-1 text-sm">
-                                        <input
-                                            type="checkbox"
-                                            checked={!hidden.has(c.key)}
-                                            onChange={() => toggleColumn(c.key)}
-                                        />
-                                        {c.label}
-                                    </label>
-                                ))}
-                        </div>
-                    )}
+                    </Dropdown>
+
+                    <Dropdown label="Kolom" width="w-48">
+                        {columns
+                            .filter((c) => !c.fixed)
+                            .map((c) => (
+                                <DropdownCheckbox
+                                    key={c.key}
+                                    label={c.label}
+                                    checked={!hidden.has(c.key)}
+                                    onChange={() => toggleColumn(c.key)}
+                                />
+                            ))}
+                    </Dropdown>
                 </div>
             </div>
 
@@ -219,7 +191,7 @@ export default function DataTable<T>({
                     </thead>
                     <tbody>
                         {shown.map((row) => (
-                            <tr key={rowKey(row)} className="border-b last:border-0">
+                            <tr key={rowKey(row)} className="hover-row border-b last:border-0">
                                 {visible.map((c) => (
                                     <td key={c.key} className="px-4 py-2">
                                         {c.render ? c.render(row) : String(valueOf(c, row) ?? '')}
@@ -236,6 +208,53 @@ export default function DataTable<T>({
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600">
+                <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-2">
+                        Tampilkan
+                        <Select
+                            value={paginator.per_page}
+                            onChange={(event) => changePerPage(Number(event.target.value))}
+                        >
+                            {[...new Set([...PER_PAGE_OPTIONS, paginator.per_page])]
+                                .sort((a, b) => a - b)
+                                .map((option) => (
+                                    <option key={option} value={option}>
+                                        {option}
+                                    </option>
+                                ))}
+                        </Select>
+                        data
+                    </label>
+                    <p>
+                        {search.trim()
+                            ? `Menampilkan ${shown.length} dari ${rows.length} data di halaman ini (total ${paginator.total} data)`
+                            : paginator.total === 0
+                              ? 'Tidak ada data'
+                              : `Menampilkan ${paginator.from}–${paginator.to} dari ${paginator.total} data`}
+                    </p>
+                </div>
+
+                <nav className="flex gap-2">
+                    {paginator.links.map((link, index) =>
+                        link.url ? (
+                            <Link
+                                key={index}
+                                href={link.url}
+                                className={`hover-tint rounded px-2 py-1 ${link.active ? 'bg-teal-50 font-bold text-teal-800' : ''}`}
+                                dangerouslySetInnerHTML={{ __html: link.label }}
+                            />
+                        ) : (
+                            <span
+                                key={index}
+                                className="px-2 py-1 text-gray-400"
+                                dangerouslySetInnerHTML={{ __html: link.label }}
+                            />
+                        ),
+                    )}
+                </nav>
             </div>
         </div>
     );

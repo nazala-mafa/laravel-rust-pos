@@ -38,7 +38,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                             key={module.label}
                             href={module.href}
                             className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                                module === current ? 'bg-teal-50 text-teal-800' : 'text-gray-500 hover:text-gray-900'
+                                module === current ? 'bg-teal-50 text-teal-800' : 'hover-tint text-gray-500'
                             }`}
                         >
                             {module.label}
@@ -56,7 +56,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                         href="/logout"
                         method="post"
                         as="button"
-                        className="text-sm text-gray-500 hover:text-gray-900"
+                        className="hover-tint rounded px-2 py-1 text-sm text-gray-500"
                     >
                         Log out
                     </Link>
@@ -82,7 +82,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                                         className={`block rounded-md px-3 py-2 text-sm ${
                                             isActive(url, item.href)
                                                 ? 'bg-teal-50 font-medium text-teal-800'
-                                                : 'text-gray-600 hover:bg-gray-50'
+                                                : 'hover-tint text-gray-600'
                                         }`}
                                     >
                                         {item.label}
@@ -99,7 +99,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}
                             aria-label="Toggle sidebar"
-                            className="rounded p-1 text-gray-500 hover:bg-gray-100"
+                            className="hover-tint rounded p-1 text-gray-500"
                         >
                             <svg
                                 viewBox="0 0 24 24"
