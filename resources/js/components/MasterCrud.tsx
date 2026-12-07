@@ -34,12 +34,16 @@ interface Props {
     exportName: string;
     // Dipanggil setiap baris berubah, mis. untuk menyimpan ke store bersama.
     onChange?: (rows: MasterRow[]) => void;
+    // Untuk master milik induk (mis. alamat per pelanggan): hanya baris `visible` yang tampil,
+    // dan baris baru memakai `defaults`. Baris lain tetap terjaga di `onChange`.
+    visible?: (row: MasterRow) => boolean;
+    defaults?: Record<string, string | number>;
 }
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // Pratinjau: data hanya disimpan di state halaman, belum ke server. Data terpakai dinonaktifkan, bukan dihapus.
-export default function MasterCrud({ noun, fields, initialRows, exportName, onChange }: Props) {
+export default function MasterCrud({ noun, fields, initialRows, exportName, onChange, visible, defaults }: Props) {
     const [rows, setRows_] = useState(initialRows);
     const setRows = (next: MasterRow[]) => {
         setRows_(next);
@@ -69,7 +73,7 @@ export default function MasterCrud({ noun, fields, initialRows, exportName, onCh
         if (Object.keys(found).length > 0) return;
 
         if (editing === 'new') {
-            setRows([...rows, { id: Math.max(0, ...rows.map((r) => r.id)) + 1, active: true, ...values }]);
+            setRows([...rows, { id: Math.max(0, ...rows.map((r) => r.id)) + 1, active: true, ...defaults, ...values }]);
             toast.success(`${capitalize(noun)} ditambahkan.`);
         } else if (editing) {
             setRows(rows.map((r) => (r.id === editing.id ? { ...r, ...values } : r)));
@@ -83,6 +87,8 @@ export default function MasterCrud({ noun, fields, initialRows, exportName, onCh
         toast.success(row.active ? `${capitalize(noun)} dinonaktifkan.` : `${capitalize(noun)} diaktifkan.`);
         setDeactivating(null);
     };
+
+    const shown = visible ? rows.filter(visible) : rows;
 
     const columns: Column<MasterRow>[] = [
         ...fields.map<Column<MasterRow>>((field) => ({
@@ -154,7 +160,7 @@ export default function MasterCrud({ noun, fields, initialRows, exportName, onCh
 
             <DataTable
                 columns={columns}
-                paginator={{ data: rows, links: [], from: 1, to: rows.length, total: rows.length, per_page: 10 }}
+                paginator={{ data: shown, links: [], from: 1, to: shown.length, total: shown.length, per_page: 10 }}
                 rowKey={(row) => row.id}
                 searchPlaceholder={`Cari ${noun}…`}
                 exportName={exportName}

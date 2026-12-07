@@ -41,15 +41,8 @@ pub fn routes(route: &mut Router) {
         route.get("/app/penjualan/pelanggan/ubah", pages::customers_edit);
         route.get("/app/penjualan/harga-dan-pajak", pages::sales_pricing);
         route.get("/app/penjualan/pembayaran-dan-retur", pages::sales_payments);
-        route.get("/app/penjualan/aturan-harga", pages::pricing_rules);
-        route.get("/app/penjualan/jenis-diskon", pages::discount_types);
         route.get("/app/penjualan/sales-representative", pages::sales_reps);
         route.get("/app/penjualan/kanal-penjualan", pages::sales_channels);
-        route.get("/app/penjualan/alamat-pelanggan", pages::customer_addresses);
-        route.get("/app/penjualan/segmentasi-pelanggan", pages::customer_segments);
-        route.get("/app/penjualan/loyalti", pages::loyalty);
-        route.get("/app/penjualan/aturan-komisi", pages::commission_rules);
-        route.get("/app/penjualan/skor-kredit", pages::credit_scores);
         route.get("/app/penjualan/penjualan", pages::sales);
         route.get("/app/penjualan/penjualan/baru", pages::sales_create);
         route.get("/app/penjualan/penjualan/ubah", pages::sales_edit);

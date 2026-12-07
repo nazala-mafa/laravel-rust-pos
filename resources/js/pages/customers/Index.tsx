@@ -9,8 +9,16 @@ import Tabs from '@/components/Tabs';
 import { formatDecimal } from '@/lib/number';
 
 import AuthLayout from '../../layouts/AuthLayout';
-import { activeNames, customerGroupStore, priceListStore, useMaster } from '../sales_master/store';
-import { segmentsOf } from '../sales/data';
+import { segmentMembers, segmentsOf } from '../sales/data';
+import {
+    activeNames,
+    customerGroupStore,
+    loyaltyStore,
+    priceListStore,
+    SEGMENT_METRICS,
+    segmentStore,
+    useMaster,
+} from '../sales_master/store';
 import { base, customers, type Customer } from './data';
 
 const columns: Column<Customer>[] = [
@@ -84,7 +92,7 @@ const columns: Column<Customer>[] = [
     },
 ];
 
-const tabs = ['Pelanggan', 'Kelompok Pelanggan'];
+const tabs = ['Pelanggan', 'Kelompok Pelanggan', 'Segmen', 'Program Loyalti'];
 
 export default function Index() {
     const priceLists = useMaster(priceListStore);
@@ -94,7 +102,7 @@ export default function Index() {
         <div className="w-full p-6">
             <PageHeader
                 title="Pelanggan"
-                description="Kelola pelanggan, kelompok pelanggan, dan Credit Limit."
+                description="Kelola pelanggan, kelompok, segmen, program loyalti, dan Credit Limit."
                 actions={
                     <Link href={`${base}/baru`} className="btn-primary">
                         Pelanggan baru
@@ -119,8 +127,9 @@ export default function Index() {
                     searchPlaceholder="Cari kode, nama, atau kelompok…"
                     exportName="pelanggan"
                 />
-            ) : (
+            ) : tab === tabs[1] ? (
                 <MasterCrud
+                    key={tab}
                     noun="kelompok"
                     exportName="kelompok-pelanggan"
                     fields={[
@@ -134,6 +143,33 @@ export default function Index() {
                     ]}
                     initialRows={customerGroupStore.get()}
                     onChange={customerGroupStore.set}
+                />
+            ) : tab === tabs[2] ? (
+                <MasterCrud
+                    key={tab}
+                    noun="segmen"
+                    exportName="segmentasi-pelanggan"
+                    fields={[
+                        { name: 'name', label: 'Nama' },
+                        { name: 'metric', label: 'Ukuran', type: 'select', options: SEGMENT_METRICS },
+                        { name: 'threshold', label: 'Batas', type: 'number' },
+                        { name: 'members', label: 'Jumlah pelanggan', type: 'number', compute: segmentMembers },
+                    ]}
+                    initialRows={segmentStore.get()}
+                    onChange={segmentStore.set}
+                />
+            ) : (
+                <MasterCrud
+                    key={tab}
+                    noun="program loyalti"
+                    exportName="program-loyalti"
+                    fields={[
+                        { name: 'name', label: 'Nama program' },
+                        { name: 'spend', label: 'Belanja per 1 poin', type: 'number' },
+                        { name: 'redeem', label: 'Nilai tukar 1 poin', type: 'number' },
+                    ]}
+                    initialRows={loyaltyStore.get()}
+                    onChange={loyaltyStore.set}
                 />
             )}
         </div>
