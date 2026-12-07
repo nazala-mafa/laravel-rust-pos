@@ -7,6 +7,9 @@ interface Props {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  // Tombol di bawah daftar untuk menambah opsi baru tanpa meninggalkan form.
+  createLabel?: string;
+  onCreate?: () => void;
 }
 
 // Pilihan dengan kotak cari (mirip select2): ketik untuk menyaring, panah/Enter untuk memilih, Esc untuk menutup.
@@ -16,6 +19,8 @@ export default function SearchableSelect({
   onChange,
   placeholder = "Cari…",
   className = "min-w-56",
+  createLabel,
+  onCreate,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -124,6 +129,18 @@ export default function SearchableSelect({
               </li>
             )}
           </ul>
+          {onCreate && (
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                onCreate();
+              }}
+              className="rounded border-t px-3 py-1.5 text-left text-sm font-medium text-teal-800 hover:bg-teal-100"
+            >
+              + {createLabel ?? "Tambah baru"}
+            </button>
+          )}
         </div>
       )}
     </div>

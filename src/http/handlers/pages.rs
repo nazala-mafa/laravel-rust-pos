@@ -112,6 +112,10 @@ pub async fn sales_create() -> Page {
     inertia::render("sales/Create", props! {})
 }
 
+pub async fn sales_edit() -> Page {
+    inertia::render("sales/Edit", props! {})
+}
+
 pub async fn sales_show() -> Page {
     inertia::render("sales/Show", props! {})
 }
@@ -126,6 +130,10 @@ pub async fn sales_receipts_create() -> Page {
 
 pub async fn sales_returns() -> Page {
     inertia::render("sales_returns/Index", props! {})
+}
+
+pub async fn sales_returns_edit() -> Page {
+    inertia::render("sales_returns/Edit", props! {})
 }
 
 pub async fn sales_returns_create() -> Page {

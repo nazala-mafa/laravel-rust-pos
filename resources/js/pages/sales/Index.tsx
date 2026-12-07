@@ -1,13 +1,25 @@
 import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 
 import Badge from '@/components/Badge';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import DataTable, { type Column } from '@/components/DataTable';
+import Icon from '@/components/Icon';
 import PageHeader from '@/components/PageHeader';
 import { formatDecimal } from '@/lib/number';
 
 import AuthLayout from '../../layouts/AuthLayout';
-import { base, isOverdue, outstandingOf, sales, statusOf, totalOf, type Sale, type SaleStatus } from './data';
+import {
+    base,
+    isOverdue,
+    outstandingOf,
+    sales as seedSales,
+    statusOf,
+    totalOf,
+    type Sale,
+    type SaleStatus,
+} from './data';
 
 const tone: Record<SaleStatus, 'teal' | 'amber' | 'gray'> = {
     Lunas: 'teal',
@@ -16,7 +28,7 @@ const tone: Record<SaleStatus, 'teal' | 'amber' | 'gray'> = {
     Draf: 'gray',
 };
 
-const columns: Column<Sale>[] = [
+const columns = (onDelete: (sale: Sale) => void): Column<Sale>[] => [
     { key: 'number', label: 'Nomor' },
     { key: 'date', label: 'Tanggal' },
     { key: 'customer', label: 'Pelanggan' },
@@ -49,27 +61,54 @@ const columns: Column<Sale>[] = [
         label: '',
         fixed: true,
         render: (row) => (
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-1">
                 <Link
                     href={`${base}/lihat?id=${row.id}`}
-                    className="hover-tint rounded px-2 py-1.5 text-sm text-gray-500"
+                    aria-label="Lihat"
+                    title="Lihat"
+                    className="hover-tint rounded p-1.5 text-gray-500"
                 >
-                    Lihat
+                    <Icon name="eye" />
                 </Link>
+                {row.draft && (
+                    <>
+                        <Link
+                            href={`${base}/ubah?id=${row.id}`}
+                            aria-label="Ubah"
+                            title="Ubah"
+                            className="hover-tint rounded p-1.5 text-gray-500"
+                        >
+                            <Icon name="pencil" />
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => onDelete(row)}
+                            aria-label="Hapus"
+                            title="Hapus"
+                            className="hover-tint rounded p-1.5 text-red-600"
+                        >
+                            <Icon name="trash" />
+                        </button>
+                    </>
+                )}
             </div>
         ),
     },
 ];
 
+// Hanya draf yang bisa diubah atau dihapus; faktur selesai sudah memposting jurnal dan stok.
 export default function Index() {
-    const done = sales.filter((s) => !s.draft);
+    const [rows, setRows] = useState(seedSales);
+    const [deleting, setDeleting] = useState<Sale | null>(null);
+
+    const done = rows.filter((s) => !s.draft);
     const summary = [
         {
             label: 'Penjualan bulan ini',
             value: done.filter((s) => s.date >= '2026-12-01').reduce((n, s) => n + totalOf(s), 0),
         },
-        { label: 'Belum dibayar', value: sales.reduce((n, s) => n + outstandingOf(s), 0) },
-        { label: 'Faktur draf', value: sales.filter((s) => s.draft).length },
+        { label: 'Belum dibayar', value: rows.reduce((n, s) => n + outstandingOf(s), 0) },
+        { label: 'Faktur draf', value: rows.filter((s) => s.draft).length },
     ];
 
     return (
@@ -94,12 +133,25 @@ export default function Index() {
             </div>
 
             <DataTable
-                columns={columns}
-                paginator={{ data: sales, links: [], from: 1, to: sales.length, total: sales.length, per_page: 10 }}
+                columns={columns(setDeleting)}
+                paginator={{ data: rows, links: [], from: 1, to: rows.length, total: rows.length, per_page: 10 }}
                 rowKey={(row) => row.id}
                 searchPlaceholder="Cari nomor, pelanggan, atau status…"
                 exportName="penjualan"
             />
+
+            <ConfirmDialog
+                open={deleting !== null}
+                title="Hapus draf penjualan"
+                onConfirm={() => {
+                    setRows(rows.filter((row) => row.id !== deleting?.id));
+                    setDeleting(null);
+                    toast.success('Draf penjualan dihapus.');
+                }}
+                onClose={() => setDeleting(null)}
+            >
+                Yakin ingin menghapus <strong>{deleting?.number}</strong>? Tindakan ini tidak dapat dibatalkan.
+            </ConfirmDialog>
         </div>
     );
 }

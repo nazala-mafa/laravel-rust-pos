@@ -16,15 +16,77 @@ export const returnReasons = [
     { name: 'Cacat produksi', restock: false },
 ];
 
+// Gambar contoh berupa ilustrasi SVG sederhana; produk sungguhan memakai foto dari penyimpanan.
+const art = (color: string, shape: string) =>
+    `data:image/svg+xml;utf8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${color}"/>${shape}</svg>`,
+    )}`;
+
 const products = [
-    { label: 'KPS-001-M · Kaos Polos M', price: 85000 },
-    { label: 'JNS-014-32 · Celana Jeans 32', price: 185000 },
-    { label: 'TAS-203 · Tas Ransel', price: 149000 },
+    {
+        label: 'KPS-001-M · Kaos Polos M',
+        price: 85000,
+        image: art('#ccfbf1', '<path d="M20 14l-10 8 6 8 6-4v26h24V26l6 4 6-8-10-8-6 4h-12z" fill="#0f766e"/>'),
+    },
+    {
+        label: 'JNS-014-32 · Celana Jeans 32',
+        price: 185000,
+        image: art('#dbeafe', '<path d="M20 8h24l4 48H36l-4-30-4 30H16z" fill="#1d4ed8"/>'),
+    },
+    {
+        label: 'TAS-203 · Tas Ransel',
+        price: 149000,
+        image: art(
+            '#fef3c7',
+            '<rect x="16" y="16" width="32" height="40" rx="8" fill="#b45309"/><rect x="22" y="34" width="20" height="10" rx="2" fill="#fcd34d"/>',
+        ),
+    },
 ];
+// Produk tambahan agar katalog punya cukup item untuk uji gulir tak terbatas.
+const extras = [
+    'Kemeja Flanel',
+    'Jaket Bomber',
+    'Topi Baseball',
+    'Sepatu Sneakers',
+    'Kaos Kaki',
+    'Ikat Pinggang',
+    'Dompet Kulit',
+    'Hoodie',
+    'Rok Plisket',
+    'Celana Chino',
+    'Sandal Jepit',
+    'Syal Rajut',
+    'Kacamata',
+    'Jam Tangan',
+    'Tas Selempang',
+    'Kemeja Batik',
+];
+const palette = [
+    ['#fce7f3', '#be185d'],
+    ['#ede9fe', '#6d28d9'],
+    ['#dcfce7', '#15803d'],
+    ['#fee2e2', '#b91c1c'],
+    ['#e0f2fe', '#0369a1'],
+];
+extras.forEach((name, i) => {
+    const [bg, fg] = palette[i % palette.length];
+    products.push({
+        label: `PRD-${String(i + 1).padStart(3, '0')} · ${name}`,
+        price: 45000 + i * 12500,
+        image: art(bg, `<circle cx="32" cy="32" r="${14 + (i % 4) * 3}" fill="${fg}"/>`),
+    });
+});
+export const catalog = products.map((p) => ({ sku: p.label, image: p.image, price: p.price }));
 export const skus = products.map((p) => p.label);
+export const imageOf = (sku: string) => products.find((p) => p.label === sku)?.image ?? '';
 
 // Pengali harga dasar per kelompok pelanggan (Price List).
-const groupFactor: Record<string, number> = { Umum: 1, Reseller: 0.9, Grosir: 0.8, Korporat: 0.85 };
+const groupFactor: Record<string, number> = {
+    Umum: 1,
+    Reseller: 0.9,
+    Grosir: 0.8,
+    Korporat: 0.85,
+};
 
 export const customerOf = (name: string) => customers.find((c) => c.name === name);
 
@@ -134,8 +196,21 @@ export interface Payment {
 
 // Tanpa `amount` berarti dibayar penuh sebesar total faktur.
 const rawPayments: (Omit<Payment, 'amount'> & { amount?: number })[] = [
-    { id: 1, number: 'PAY-0002', date: '2026-12-06', sale: 'INV-0005', method: 'Transfer BCA', amount: 2000000 },
-    { id: 2, number: 'PAY-0001', date: '2026-12-05', sale: 'INV-0004', method: 'Tunai' },
+    {
+        id: 1,
+        number: 'PAY-0002',
+        date: '2026-12-06',
+        sale: 'INV-0005',
+        method: 'Transfer BCA',
+        amount: 2000000,
+    },
+    {
+        id: 2,
+        number: 'PAY-0001',
+        date: '2026-12-05',
+        sale: 'INV-0004',
+        method: 'Tunai',
+    },
 ];
 export const payments: Payment[] = rawPayments.map((p) => ({
     ...p,
