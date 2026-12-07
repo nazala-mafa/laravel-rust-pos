@@ -17,7 +17,7 @@ interface Props {
 
 export default function Edit({ product, categories }: Props) {
     return (
-        <div className="mx-auto max-w-xl p-6">
+        <div className="p-6">
             <h1 className="mb-4 text-2xl font-semibold">Edit {product.name}</h1>
             <Form
                 action={`/products/${product.id}`}
@@ -30,4 +30,4 @@ export default function Edit({ product, categories }: Props) {
     );
 }
 
-Edit.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;
+Edit.layout = (page: ReactNode) => <AuthLayout width="sm">{page}</AuthLayout>;

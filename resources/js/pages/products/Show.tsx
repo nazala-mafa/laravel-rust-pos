@@ -17,7 +17,7 @@ interface Props {
 
 export default function Show({ product }: Props) {
     return (
-        <div className="mx-auto max-w-3xl p-6">
+        <div className="p-6">
             <h1 className="text-2xl font-semibold">{product.name}</h1>
             <p className="mb-4 text-gray-600">{product.description}</p>
             <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
@@ -36,4 +36,4 @@ export default function Show({ product }: Props) {
     );
 }
 
-Show.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;
+Show.layout = (page: ReactNode) => <AuthLayout width="md">{page}</AuthLayout>;

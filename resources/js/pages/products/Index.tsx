@@ -1,3 +1,4 @@
+import DataTable, { type Column } from '@/components/DataTable';
 import { formatDecimal } from '@/lib/number';
 import { Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
@@ -24,51 +25,58 @@ interface Props {
 
 export default function Index({ products }: Props) {
     const destroy = (product: Product) => {
-        if (confirm(`Delete ${product.name}?`)) {
+        if (confirm(`Hapus ${product.name}?`)) {
             router.delete(`/products/${product.id}`);
         }
     };
 
+    const columns: Column<Product>[] = [
+        {
+            key: 'name',
+            label: 'Nama',
+            render: (product) => (
+                <Link href={`/products/${product.id}`} className="underline">
+                    {product.name}
+                </Link>
+            ),
+        },
+        { key: 'price', label: 'Harga', render: (product) => formatDecimal(product.price) },
+        { key: 'stock', label: 'Stok' },
+        {
+            key: 'categories',
+            label: 'Kategori',
+            value: (product) => product.categories.map((c) => c.name).join(', '),
+        },
+        {
+            key: 'actions',
+            label: '',
+            fixed: true,
+            render: (product) => (
+                <div className="flex justify-end gap-3">
+                    <Link href={`/products/${product.id}/edit`}>Ubah</Link>
+                    <button type="button" onClick={() => destroy(product)} className="text-red-600">
+                        Hapus
+                    </button>
+                </div>
+            ),
+        },
+    ];
+
     return (
-        <div className="mx-auto max-w-3xl p-6">
+        <div className="w-full p-6">
             <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Products</h1>
+                <h1 className="text-2xl font-semibold">Produk</h1>
                 <Link href="/products/create" className="rounded bg-black px-3 py-2 text-white">
-                    New product
+                    Produk baru
                 </Link>
             </div>
 
-            <table className="w-full text-left">
-                <thead>
-                    <tr className="border-b">
-                        <th className="py-2">Name</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Categories</th>
-                        <th />
-                    </tr>
-                </thead>
-                <tbody>
-                    {products.data.map((product) => (
-                        <tr key={product.id} className="border-b">
-                            <td className="py-2">
-                                <Link href={`/products/${product.id}`} className="underline">
-                                    {product.name}
-                                </Link>
-                            </td>
-                            <td>{formatDecimal(product.price)}</td>
-                            <td>{product.stock}</td>
-                            <td>{product.categories.map((c) => c.name).join(', ')}</td>
-                            <td className="flex justify-end gap-3 py-2">
-                                <Link href={`/products/${product.id}/edit`}>Edit</Link>
-                                <button type="button" onClick={() => destroy(product)} className="text-red-600">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            <DataTable
+                columns={columns}
+                rows={products.data}
+                rowKey={(product) => product.id}
+                searchPlaceholder="Cari produk…"
+            />
 
             <nav className="mt-4 flex gap-2">
                 {products.links.map((link, index) =>

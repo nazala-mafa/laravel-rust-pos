@@ -1,3 +1,4 @@
+import DataTable, { type Column } from '@/components/DataTable';
 import { Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -21,47 +22,52 @@ interface Props {
 
 export default function Index({ users }: Props) {
     const destroy = (user: User) => {
-        if (confirm(`Delete ${user.name}?`)) {
+        if (confirm(`Hapus ${user.name}?`)) {
             router.delete(`/users/${user.id}`);
         }
     };
 
+    const columns: Column<User>[] = [
+        {
+            key: 'name',
+            label: 'Nama',
+            render: (user) => (
+                <Link href={`/users/${user.id}`} className="underline">
+                    {user.name}
+                </Link>
+            ),
+        },
+        { key: 'email', label: 'Email' },
+        {
+            key: 'actions',
+            label: '',
+            fixed: true,
+            render: (user) => (
+                <div className="flex justify-end gap-3">
+                    <Link href={`/users/${user.id}/edit`}>Ubah</Link>
+                    <button type="button" onClick={() => destroy(user)} className="text-red-600">
+                        Hapus
+                    </button>
+                </div>
+            ),
+        },
+    ];
+
     return (
-        <div className="mx-auto max-w-3xl p-6">
+        <div className="w-full p-6">
             <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Users</h1>
+                <h1 className="text-2xl font-semibold">Pengguna</h1>
                 <Link href="/users/create" className="rounded bg-black px-3 py-2 text-white">
-                    New user
+                    Pengguna baru
                 </Link>
             </div>
 
-            <table className="w-full text-left">
-                <thead>
-                    <tr className="border-b">
-                        <th className="py-2">Name</th>
-                        <th>Email</th>
-                        <th />
-                    </tr>
-                </thead>
-                <tbody>
-                    {users.data.map((user) => (
-                        <tr key={user.id} className="border-b">
-                            <td className="py-2">
-                                <Link href={`/users/${user.id}`} className="underline">
-                                    {user.name}
-                                </Link>
-                            </td>
-                            <td>{user.email}</td>
-                            <td className="flex justify-end gap-3 py-2">
-                                <Link href={`/users/${user.id}/edit`}>Edit</Link>
-                                <button type="button" onClick={() => destroy(user)} className="text-red-600">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            <DataTable
+                columns={columns}
+                rows={users.data}
+                rowKey={(user) => user.id}
+                searchPlaceholder="Cari pengguna…"
+            />
 
             <nav className="mt-4 flex gap-2">
                 {users.links.map((link, index) =>

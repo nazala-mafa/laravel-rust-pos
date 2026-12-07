@@ -11,7 +11,18 @@ type SharedProps = {
 
 import { findCurrent, isActive, modules } from '@/lib/navigation';
 
-export default function AuthLayout({ children }: { children: ReactNode }) {
+// Lima tingkat lebar konten; rata kiri. Kelas ditulis utuh agar terdeteksi Tailwind.
+const widths = {
+    sm: 'max-w-xl', // 576px — form
+    md: 'max-w-3xl', // 768px — detail
+    lg: 'max-w-5xl', // 1024px
+    xl: 'max-w-7xl', // 1280px
+    '2xl': 'max-w-screen-2xl', // 1536px — default, tabel data
+} as const;
+
+export type ContentWidth = keyof typeof widths;
+
+export default function AuthLayout({ children, width = '2xl' }: { children: ReactNode; width?: ContentWidth }) {
     const { props, url } = usePage<SharedProps>();
     const { name, user } = props;
     const [collapsed, setCollapsed] = useState(false);
@@ -105,7 +116,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                             {current.label} / {currentGroup.title}
                         </p>
                     </div>
-                    <main>{children}</main>
+                    <main className={`w-full ${widths[width]}`}>{children}</main>
                 </div>
             </div>
             <Toaster />
