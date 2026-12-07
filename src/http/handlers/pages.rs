@@ -67,3 +67,39 @@ pub async fn sales_pricing() -> Page {
 pub async fn sales_payments() -> Page {
     inertia::render("sales_payments/Index", props! {})
 }
+
+pub async fn pricing_rules() -> Page {
+    inertia::render("sales_master/PricingRules", props! {})
+}
+
+pub async fn discount_types() -> Page {
+    inertia::render("sales_master/DiscountTypes", props! {})
+}
+
+pub async fn sales_reps() -> Page {
+    inertia::render("sales_master/SalesReps", props! {})
+}
+
+pub async fn sales_channels() -> Page {
+    inertia::render("sales_master/SalesChannels", props! {})
+}
+
+pub async fn customer_addresses() -> Page {
+    inertia::render("sales_master/CustomerAddresses", props! {})
+}
+
+pub async fn customer_segments() -> Page {
+    inertia::render("sales_master/CustomerSegments", props! {})
+}
+
+pub async fn loyalty() -> Page {
+    inertia::render("sales_master/Loyalty", props! {})
+}
+
+pub async fn commission_rules() -> Page {
+    inertia::render("sales_master/CommissionRules", props! {})
+}
+
+pub async fn credit_scores() -> Page {
+    inertia::render("sales_master/CreditScores", props! {})
+}

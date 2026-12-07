@@ -242,6 +242,7 @@ export const modules: Module[] = [
                         description: 'Pricing Rules: volume, periode, kelompok.',
                         phase: '3b.2',
                         features: ['Aturan volume', 'Aturan periode', 'Aturan kelompok'],
+                        built: true,
                     },
                     {
                         label: 'Jenis Diskon',
@@ -249,6 +250,7 @@ export const modules: Module[] = [
                         description: 'Discount Types: persen, nominal, promo.',
                         phase: '3b.2',
                         features: ['Persen', 'Nominal', 'Promo'],
+                        built: true,
                     },
                     {
                         label: 'Sales Representative',
@@ -256,6 +258,7 @@ export const modules: Module[] = [
                         description: 'Daftar salesperson.',
                         phase: '3b.2',
                         features: ['Kelola salesperson'],
+                        built: true,
                     },
                     {
                         label: 'Kanal Penjualan',
@@ -263,6 +266,7 @@ export const modules: Module[] = [
                         description: 'Toko, online, grosir.',
                         phase: '3b.2',
                         features: ['Kelola kanal'],
+                        built: true,
                     },
                     {
                         label: 'Alamat Pelanggan',
@@ -270,6 +274,7 @@ export const modules: Module[] = [
                         description: 'Banyak alamat tagih dan kirim.',
                         phase: '3b.2',
                         features: ['Alamat tagih', 'Alamat kirim'],
+                        built: true,
                     },
                     {
                         label: 'Segmentasi Pelanggan',
@@ -277,6 +282,7 @@ export const modules: Module[] = [
                         description: 'Segmen untuk analitik.',
                         phase: '3b.3',
                         features: ['Kelola segmen'],
+                        built: true,
                     },
                     {
                         label: 'Loyalti',
@@ -284,6 +290,7 @@ export const modules: Module[] = [
                         description: 'Poin dan program loyalitas.',
                         phase: '3b.3',
                         features: ['Poin', 'Program loyalitas'],
+                        built: true,
                     },
                     {
                         label: 'Aturan Komisi',
@@ -291,6 +298,7 @@ export const modules: Module[] = [
                         description: 'Komisi sales; bergantung pada Sales Representative.',
                         phase: '3b.3',
                         features: ['Kelola aturan komisi'],
+                        built: true,
                     },
                     {
                         label: 'Skor Kredit',
@@ -298,6 +306,7 @@ export const modules: Module[] = [
                         description: 'Penilaian risiko kredit pelanggan.',
                         phase: '3b.3',
                         features: ['Skor per pelanggan'],
+                        built: true,
                     },
                 ],
             },
