@@ -1,0 +1,9 @@
+use laravel::inertia::{self, Page, props};
+
+pub async fn dashboard() -> Page {
+    inertia::render("Page", props! {})
+}
+
+pub async fn show() -> Page {
+    inertia::render("Page", props! {})
+}

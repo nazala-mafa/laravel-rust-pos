@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import Logo from '@/components/Logo';
 import Toaster from '@/components/Toaster';
@@ -9,29 +9,105 @@ type SharedProps = {
     user: { name: string; email: string };
 };
 
+import { findCurrent, isActive, modules } from '@/lib/navigation';
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
-    const { name, user } = usePage<SharedProps>().props;
+    const { props, url } = usePage<SharedProps>();
+    const { name, user } = props;
+    const [collapsed, setCollapsed] = useState(false);
+
+    const { module: current, group: currentGroup } = findCurrent(url);
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <header className="border-b bg-white">
-                <nav className="mx-auto flex max-w-3xl items-center justify-between p-4">
-                    <div className="flex items-center gap-6">
-                        <Link href="/users" aria-label={name}>
-                            <Logo className="h-7" />
+        <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900">
+            <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b bg-white px-4">
+                <nav className="flex items-center gap-1">
+                    {modules.map((module) => (
+                        <Link
+                            key={module.label}
+                            href={module.href}
+                            className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                                module === current ? 'bg-teal-50 text-teal-800' : 'text-gray-500 hover:text-gray-900'
+                            }`}
+                        >
+                            {module.label}
                         </Link>
-                        <Link href="/users">Users</Link>
-                        <Link href="/products">Products</Link>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-gray-600">{user.name}</span>
-                        <Link href="/logout" method="post" as="button">
-                            Log out
-                        </Link>
-                    </div>
+                    ))}
                 </nav>
+
+                <Link href="/app/dashboard" aria-label={name} className="justify-self-center">
+                    <Logo className="h-8" />
+                </Link>
+
+                <div className="flex items-center justify-end gap-3">
+                    <span className="hidden text-sm text-gray-600 sm:inline">{user.name}</span>
+                    <Link
+                        href="/logout"
+                        method="post"
+                        as="button"
+                        className="text-sm text-gray-500 hover:text-gray-900"
+                    >
+                        Log out
+                    </Link>
+                    <span
+                        aria-hidden
+                        className="flex size-8 items-center justify-center rounded-full bg-teal-700 text-sm font-medium text-white"
+                    >
+                        {user.name.charAt(0).toUpperCase()}
+                    </span>
+                </div>
             </header>
-            <main>{children}</main>
+
+            <div className="flex flex-1">
+                {!collapsed && (
+                    <aside className="w-60 shrink-0 overflow-y-auto border-r bg-white p-3">
+                        {current.groups.map((group) => (
+                            <div key={group.title} className="mb-4">
+                                <p className="px-3 py-1 text-xs font-medium text-gray-400">{group.title}</p>
+                                {group.menus.map((item) => (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        className={`block rounded-md px-3 py-2 text-sm ${
+                                            isActive(url, item.href)
+                                                ? 'bg-teal-50 font-medium text-teal-800'
+                                                : 'text-gray-600 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                ))}
+                            </div>
+                        ))}
+                    </aside>
+                )}
+
+                <div className="min-w-0 flex-1">
+                    <div className="flex h-12 items-center gap-3 border-b bg-white px-4">
+                        <button
+                            type="button"
+                            onClick={() => setCollapsed((value) => !value)}
+                            aria-label="Toggle sidebar"
+                            className="rounded p-1 text-gray-500 hover:bg-gray-100"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                className="size-5"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
+                                <rect x="3" y="4" width="18" height="16" rx="2" />
+                                <path d="M9 4v16" />
+                            </svg>
+                        </button>
+                        <p className="text-sm text-gray-500">
+                            {current.label} / {currentGroup.title}
+                        </p>
+                    </div>
+                    <main>{children}</main>
+                </div>
+            </div>
             <Toaster />
         </div>
     );

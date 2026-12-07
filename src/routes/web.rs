@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 use laravel::{http::middleware::PreventRequestForgery, routing::resource};
 
-use crate::http::handlers::{products, sessions, social, users, welcome};
+use crate::http::handlers::{pages, products, sessions, social, users, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -20,6 +20,9 @@ pub fn routes(route: &mut Router) {
 
         resource!(users);
         resource!(products);
+
+        route.get("/app/dashboard", pages::dashboard);
+        route.get("/app/{module}/{menu}", pages::show);
     });
 
     route

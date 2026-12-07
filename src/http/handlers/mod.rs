@@ -1,3 +1,4 @@
+pub mod pages;
 pub mod products;
 pub mod sessions;
 pub mod social;
