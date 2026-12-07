@@ -1,4 +1,5 @@
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
+import PageHeader from '@/components/PageHeader';
 import Field from '@/components/Field';
 import Icon from '@/components/Icon';
 import Modal from '@/components/Modal';
@@ -71,12 +72,15 @@ export default function Index({ units, base_units }: Props) {
 
     return (
         <div className="w-full p-6">
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Satuan</h1>
-                <button type="button" onClick={() => open('new')} className="btn-primary">
-                    Satuan baru
-                </button>
-            </div>
+            <PageHeader
+                title="Satuan"
+                description="Kelola satuan ukuran produk, seperti pcs, kg, atau liter."
+                actions={
+                    <button type="button" onClick={() => open('new')} className="btn-primary">
+                        Satuan baru
+                    </button>
+                }
+            />
 
             <DataTable
                 columns={columns}

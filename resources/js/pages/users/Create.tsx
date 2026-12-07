@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import Form from './Form';
@@ -6,7 +7,7 @@ import Form from './Form';
 export default function Create() {
     return (
         <div className="p-6">
-            <h1 className="mb-4 text-2xl font-semibold">Pengguna baru</h1>
+            <PageHeader title="Pengguna baru" description="Tambahkan akun pengguna baru ke aplikasi." />
             <Form action="/users" method="post" submit="Buat" />
         </div>
     );

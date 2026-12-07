@@ -1,4 +1,5 @@
 import ConfirmDialog from '@/components/ConfirmDialog';
+import PageHeader from '@/components/PageHeader';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import Field from '@/components/Field';
 import Icon from '@/components/Icon';
@@ -85,12 +86,15 @@ export default function Index({ categories }: Props) {
 
     return (
         <div className="w-full p-6">
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Kategori Produk</h1>
-                <button type="button" onClick={() => open('new')} className="btn-primary">
-                    Kategori baru
-                </button>
-            </div>
+            <PageHeader
+                title="Kategori Produk"
+                description="Kelompokkan produk agar mudah dicari dan dilaporkan."
+                actions={
+                    <button type="button" onClick={() => open('new')} className="btn-primary">
+                        Kategori baru
+                    </button>
+                }
+            />
 
             <DataTable
                 columns={columns}

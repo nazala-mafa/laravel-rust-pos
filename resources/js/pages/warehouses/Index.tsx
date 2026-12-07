@@ -1,4 +1,5 @@
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
+import PageHeader from '@/components/PageHeader';
 import Field from '@/components/Field';
 import Icon from '@/components/Icon';
 import Modal from '@/components/Modal';
@@ -67,12 +68,15 @@ export default function Index({ warehouses }: Props) {
 
     return (
         <div className="w-full p-6">
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Gudang</h1>
-                <button type="button" onClick={() => open('new')} className="btn-primary">
-                    Gudang baru
-                </button>
-            </div>
+            <PageHeader
+                title="Gudang"
+                description="Kelola lokasi penyimpanan stok."
+                actions={
+                    <button type="button" onClick={() => open('new')} className="btn-primary">
+                        Gudang baru
+                    </button>
+                }
+            />
 
             <DataTable
                 columns={columns}

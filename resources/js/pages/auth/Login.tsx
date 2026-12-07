@@ -2,12 +2,13 @@ import { Form, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import Field from '@/components/Field';
+import PageHeader from '@/components/PageHeader';
 import GuestLayout from '../../layouts/GuestLayout';
 
 export default function Login() {
     return (
         <>
-            <h1 className="mb-4 text-2xl font-semibold">Masuk</h1>
+            <PageHeader title="Masuk" description="Masuk dengan email dan kata sandi Anda." />
 
             <Form action="/login" method="post" resetOnSuccess={['password']} className="flex flex-col gap-4">
                 {({ errors, processing }) => (

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import Form from './Form';
@@ -10,7 +11,7 @@ interface Props {
 export default function Edit({ user }: Props) {
     return (
         <div className="p-6">
-            <h1 className="mb-4 text-2xl font-semibold">Ubah {user.name}</h1>
+            <PageHeader title={`Ubah ${user.name}`} description="Perbarui data akun pengguna ini." />
             <Form action={`/users/${user.id}`} method="put" user={user} submit="Simpan" />
         </div>
     );

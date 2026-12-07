@@ -11,3 +11,11 @@ pub async fn show() -> Page {
 pub async fn design_system() -> Page {
     inertia::render("DesignSystem", props! {})
 }
+
+pub async fn inventory_reconciliation() -> Page {
+    inertia::render("inventory/Reconciliation", props! {})
+}
+
+pub async fn stock_card() -> Page {
+    inertia::render("inventory/StockCard", props! {})
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import Form from './Form';
@@ -11,7 +12,7 @@ interface Props {
 export default function Create({ categories, units }: Props) {
     return (
         <div className="p-6">
-            <h1 className="mb-4 text-2xl font-semibold">Produk baru</h1>
+            <PageHeader title="Produk baru" description="Isi data produk, SKU, harga, dan stok awal." />
             <Form action="/products" method="post" categories={categories} units={units} submit="Buat" />
         </div>
     );

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Sku, Unit } from '@/components/SkuRepeater';
+import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import Form from './Form';
@@ -23,7 +24,7 @@ interface Props {
 export default function Edit({ product, categories, units }: Props) {
     return (
         <div className="p-6">
-            <h1 className="mb-4 text-2xl font-semibold">Ubah {product.name}</h1>
+            <PageHeader title={`Ubah ${product.name}`} description="Perbarui data produk, SKU, dan harga." />
             <Form
                 action={`/products/${product.id}`}
                 method="put"

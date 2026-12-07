@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
+import PageHeader from '@/components/PageHeader';
 import Dropdown, { DropdownCheckbox, DropdownItem } from '@/components/Dropdown';
 import Field from '@/components/Field';
 import FormActions from '@/components/FormActions';
@@ -144,11 +145,12 @@ function Card({ label, children }: { label?: string; children: ReactNode }) {
 export default function DesignSystem() {
     return (
         <div className="p-6">
-            <h1 className="text-2xl font-semibold">Desain Sistem</h1>
-            <p className="mt-1 mb-8 text-sm text-gray-500">
-                Pratinjau hidup seluruh elemen UI/UX Selaras POS. Semua contoh memakai komponen yang sama dengan
-                aplikasi.
-            </p>
+            <div className="mb-8">
+                <PageHeader
+                    title="Desain Sistem"
+                    description="Pratinjau hidup seluruh elemen UI/UX Selaras POS dengan komponen yang sama seperti aplikasi."
+                />
+            </div>
 
             <Section title="Merek" description="Logo dan simbol. Ruang sempit memakai simbol saja.">
                 <div className="flex flex-wrap items-center gap-6">

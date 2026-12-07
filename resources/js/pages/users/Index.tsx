@@ -1,4 +1,5 @@
 import ConfirmDialog from '@/components/ConfirmDialog';
+import PageHeader from '@/components/PageHeader';
 import Icon from '@/components/Icon';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import { Link, router } from '@inertiajs/react';
@@ -72,12 +73,15 @@ export default function Index({ users }: Props) {
 
     return (
         <div className="w-full p-6">
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Pengguna</h1>
-                <Link href="/users/create" className="btn-primary">
-                    Pengguna baru
-                </Link>
-            </div>
+            <PageHeader
+                title="Pengguna"
+                description="Kelola akun pengguna yang dapat masuk ke aplikasi."
+                actions={
+                    <Link href="/users/create" className="btn-primary">
+                        Pengguna baru
+                    </Link>
+                }
+            />
 
             <DataTable
                 columns={columns}

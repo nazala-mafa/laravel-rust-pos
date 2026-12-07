@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import PageHeader from '@/components/PageHeader';
 import { findCurrent } from '@/lib/navigation';
 
 import AuthLayout from '../layouts/AuthLayout';
@@ -8,7 +9,11 @@ import AuthLayout from '../layouts/AuthLayout';
 export default function Page() {
     const { menu } = findCurrent(usePage().url);
 
-    return <h1 className="p-6 text-2xl font-semibold">{menu.label}</h1>;
+    return (
+        <div className="p-6">
+            <PageHeader title={menu.label} description={menu.description} />
+        </div>
+    );
 }
 
 Page.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;

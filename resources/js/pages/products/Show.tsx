@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import type { Sku, Unit } from '@/components/SkuRepeater';
+import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 
@@ -26,8 +27,7 @@ export default function Show({ product, units }: Props) {
             {product.image && (
                 <img src={`/storage/${product.image}`} alt={product.name} className="mb-4 max-h-64 rounded border" />
             )}
-            <h1 className="text-2xl font-semibold">{product.name}</h1>
-            <p className="mb-4 text-gray-600">{product.description}</p>
+            <PageHeader title={product.name} description={product.description || 'Detail produk.'} />
             <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
                 <dt className="text-gray-500">Harga</dt>
                 <dd>{formatDecimal(product.price)}</dd>
