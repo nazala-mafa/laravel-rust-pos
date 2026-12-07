@@ -3,7 +3,9 @@ pub mod product_categories;
 pub mod products;
 pub mod sessions;
 pub mod social;
+pub mod units;
 pub mod users;
+pub mod warehouses;
 pub mod welcome;
 
 /// Query string bersama untuk halaman daftar (`?per_page=25`).

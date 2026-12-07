@@ -12,6 +12,8 @@ interface Product {
     name: string;
     price: string;
     stock: number;
+    image: string | null;
+    skus: { id: number; code: string }[];
     categories: { id: number; name: string }[];
 }
 
@@ -35,7 +37,20 @@ export default function Index({ products }: Props) {
     };
 
     const columns: Column<Product>[] = [
-        { key: 'name', label: 'Nama' },
+        {
+            key: 'name',
+            label: 'Nama',
+            render: (product) => (
+                <div className="flex items-center gap-2">
+                    {product.image && (
+                        <img src={`/storage/${product.image}`} alt="" className="size-8 rounded object-cover" />
+                    )}
+                    {product.name}
+                </div>
+            ),
+            value: (product) => product.name,
+        },
+        { key: 'skus', label: 'SKU', value: (product) => product.skus.map((s) => s.code).join(', ') },
         {
             key: 'price',
             label: 'Harga',

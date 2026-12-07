@@ -1,8 +1,8 @@
-use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsToMany, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;
 use laravel::time::Timestamp;
 
-use crate::models::ProductCategory;
+use crate::models::{ProductCategory, Sku};
 
 #[model]
 pub struct Product {
@@ -11,6 +11,7 @@ pub struct Product {
     pub description: String,
     pub price: Decimal,
     pub stock: u32,
+    pub image: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -20,6 +21,8 @@ pub struct Product {
         related_join_key = "product_category_id"
     )]
     pub categories: BelongsToMany<ProductCategory>,
+    #[has_many]
+    pub skus: HasMany<Sku>,
 }
 
 #[factory(Product)]

@@ -1,8 +1,9 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
+use laravel::routing::Action;
 use laravel::{http::middleware::PreventRequestForgery, routing::resource};
 
-use crate::http::handlers::{pages, product_categories, products, sessions, social, users, welcome};
+use crate::http::handlers::{pages, product_categories, products, sessions, social, units, users, warehouses, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -20,7 +21,9 @@ pub fn routes(route: &mut Router) {
 
         resource!(users);
         resource!(products);
-        route.post("/product-categories", product_categories::store);
+        resource!(product_categories).except([Action::Create, Action::Edit, Action::Show]);
+        resource!(units).except([Action::Create, Action::Edit, Action::Show, Action::Destroy]);
+        resource!(warehouses).except([Action::Create, Action::Edit, Action::Show, Action::Destroy]);
 
         route.get("/app/dashboard", pages::dashboard);
         route.get("/app/desain-sistem", pages::design_system);

@@ -4,6 +4,8 @@ import CategoryPicker from '@/components/CategoryPicker';
 import Field from '@/components/Field';
 import FormActions from '@/components/FormActions';
 import FormLayout from '@/components/FormLayout';
+import ImageInput from '@/components/ImageInput';
+import SkuRepeater, { type Sku, type Unit } from '@/components/SkuRepeater';
 
 interface Category {
     id: number;
@@ -13,12 +15,21 @@ interface Category {
 interface Props {
     action: string;
     method: 'post' | 'put';
-    product?: { name: string; description: string; price: string; stock: number; categories?: Category[] };
+    product?: {
+        name: string;
+        description: string;
+        price: string;
+        stock: number;
+        categories?: Category[];
+        skus?: Sku[];
+        image?: string | null;
+    };
     categories: Category[];
+    units: Unit[];
     submit: string;
 }
 
-export default function Form({ action, method, product, categories, submit }: Props) {
+export default function Form({ action, method, product, categories, units, submit }: Props) {
     return (
         <InertiaForm action={action} method={method}>
             {({ errors, processing }) => (
@@ -53,11 +64,13 @@ export default function Form({ action, method, product, categories, submit }: Pr
                                 defaultValue={product?.stock}
                                 error={errors.stock}
                             />
+                            <SkuRepeater units={units} initial={product?.skus} errors={errors} />
                         </>
                     }
                     aside={
                         <>
                             <FormActions submit={submit} processing={processing} cancelHref="/products" />
+                            <ImageInput current={product?.image} alt={product?.name ?? ''} error={errors.image} />
                             <CategoryPicker
                                 categories={categories}
                                 selected={product?.categories}
