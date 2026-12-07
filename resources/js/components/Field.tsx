@@ -6,16 +6,17 @@ interface Props extends React.ComponentProps<'input'> {
     label: string;
     error?: string;
     decimals?: number;
+    onValueChange?: (value: string) => void;
 }
 
-export default function Field({ label, error, type, ...props }: Props) {
+export default function Field({ label, error, type, onValueChange, ...props }: Props) {
     return (
         <label className="flex flex-col gap-1">
             {label}
             {type === 'password' ? (
                 <PasswordInput {...props} />
             ) : type === 'number' ? (
-                <NumberInput {...props} />
+                <NumberInput {...props} onValueChange={onValueChange} />
             ) : (
                 <input {...props} type={type} className="rounded border px-3 py-2" />
             )}

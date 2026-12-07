@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 interface Props extends Omit<React.ComponentProps<'input'>, 'type' | 'value' | 'onChange' | 'min' | 'max' | 'step'> {
     decimals?: number;
+    // Dipanggil saat mengetik dengan nilai mentah, mis. "1234.5", untuk perhitungan langsung.
+    onValueChange?: (value: string) => void;
 }
 
 // Shows "1,234,567.89" while typing; submits the raw "1234567.89" through a hidden input.
@@ -28,7 +30,7 @@ function pad(text: string, decimals: number) {
     return /[1-9]/.test(fraction) ? `${whole}.${fraction.padEnd(decimals, '0')}` : whole;
 }
 
-export default function NumberInput({ name, defaultValue, decimals = 2, className = '', onBlur, ...props }: Props) {
+export default function NumberInput({ name, defaultValue, decimals = 2, className = '', onBlur, onValueChange, ...props }: Props) {
     const [display, setDisplay] = useState(() => pad(String(defaultValue ?? ''), decimals));
     const input = useRef<HTMLInputElement>(null);
     const caret = useRef<number | null>(null);
@@ -58,7 +60,9 @@ export default function NumberInput({ name, defaultValue, decimals = 2, classNam
                     const typed = e.target.value;
                     const position = e.target.selectionStart ?? typed.length;
                     caret.current = typed.slice(0, position).replace(/,/g, '').length;
-                    setDisplay(format(typed, decimals).display);
+                    const next = format(typed, decimals);
+                    setDisplay(next.display);
+                    onValueChange?.(next.value.replace(/\.$/, ''));
                 }}
                 onBlur={(e) => {
                     setDisplay(pad(display, decimals));

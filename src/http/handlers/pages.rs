@@ -103,3 +103,35 @@ pub async fn commission_rules() -> Page {
 pub async fn credit_scores() -> Page {
     inertia::render("sales_master/CreditScores", props! {})
 }
+
+pub async fn sales() -> Page {
+    inertia::render("sales/Index", props! {})
+}
+
+pub async fn sales_create() -> Page {
+    inertia::render("sales/Create", props! {})
+}
+
+pub async fn sales_show() -> Page {
+    inertia::render("sales/Show", props! {})
+}
+
+pub async fn sales_receipts() -> Page {
+    inertia::render("sales_receipts/Index", props! {})
+}
+
+pub async fn sales_receipts_create() -> Page {
+    inertia::render("sales_receipts/Create", props! {})
+}
+
+pub async fn sales_returns() -> Page {
+    inertia::render("sales_returns/Index", props! {})
+}
+
+pub async fn sales_returns_create() -> Page {
+    inertia::render("sales_returns/Create", props! {})
+}
+
+pub async fn receivables() -> Page {
+    inertia::render("receivables/Index", props! {})
+}

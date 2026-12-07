@@ -50,6 +50,14 @@ pub fn routes(route: &mut Router) {
         route.get("/app/penjualan/loyalti", pages::loyalty);
         route.get("/app/penjualan/aturan-komisi", pages::commission_rules);
         route.get("/app/penjualan/skor-kredit", pages::credit_scores);
+        route.get("/app/penjualan/penjualan", pages::sales);
+        route.get("/app/penjualan/penjualan/baru", pages::sales_create);
+        route.get("/app/penjualan/penjualan/lihat", pages::sales_show);
+        route.get("/app/penjualan/pembayaran", pages::sales_receipts);
+        route.get("/app/penjualan/pembayaran/baru", pages::sales_receipts_create);
+        route.get("/app/penjualan/retur-penjualan", pages::sales_returns);
+        route.get("/app/penjualan/retur-penjualan/baru", pages::sales_returns_create);
+        route.get("/app/penjualan/piutang", pages::receivables);
         route.get("/app/{module}/{menu}", pages::show);
     });
 
