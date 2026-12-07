@@ -1,7 +1,8 @@
+import ConfirmDialog from '@/components/ConfirmDialog';
 import Icon from '@/components/Icon';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import { Link, router } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import AuthLayout from '../../layouts/AuthLayout';
 
@@ -16,10 +17,18 @@ interface Props {
 }
 
 export default function Index({ users }: Props) {
-    const destroy = (user: User) => {
-        if (confirm(`Hapus ${user.name}?`)) {
-            router.delete(`/users/${user.id}`);
-        }
+    const [deleting, setDeleting] = useState<User | null>(null);
+    const [processing, setProcessing] = useState(false);
+
+    const destroy = () => {
+        if (!deleting) return;
+        router.delete(`/users/${deleting.id}`, {
+            onStart: () => setProcessing(true),
+            onFinish: () => {
+                setProcessing(false);
+                setDeleting(null);
+            },
+        });
     };
 
     const columns: Column<User>[] = [
@@ -49,7 +58,7 @@ export default function Index({ users }: Props) {
                     </Link>
                     <button
                         type="button"
-                        onClick={() => destroy(user)}
+                        onClick={() => setDeleting(user)}
                         aria-label="Hapus"
                         title="Hapus"
                         className="rounded p-1.5 text-red-600 transition-colors hover:bg-red-50"
@@ -76,6 +85,16 @@ export default function Index({ users }: Props) {
                 rowKey={(user) => user.id}
                 searchPlaceholder="Cari pengguna…"
             />
+
+            <ConfirmDialog
+                open={deleting !== null}
+                title="Hapus pengguna"
+                processing={processing}
+                onConfirm={destroy}
+                onClose={() => setDeleting(null)}
+            >
+                Yakin ingin menghapus <strong>{deleting?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
+            </ConfirmDialog>
         </div>
     );
 }

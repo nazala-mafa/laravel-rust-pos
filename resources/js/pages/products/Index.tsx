@@ -1,8 +1,9 @@
+import ConfirmDialog from '@/components/ConfirmDialog';
 import Icon from '@/components/Icon';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import { formatDecimal } from '@/lib/number';
 import { Link, router } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import AuthLayout from '../../layouts/AuthLayout';
 
@@ -19,10 +20,18 @@ interface Props {
 }
 
 export default function Index({ products }: Props) {
-    const destroy = (product: Product) => {
-        if (confirm(`Hapus ${product.name}?`)) {
-            router.delete(`/products/${product.id}`);
-        }
+    const [deleting, setDeleting] = useState<Product | null>(null);
+    const [processing, setProcessing] = useState(false);
+
+    const destroy = () => {
+        if (!deleting) return;
+        router.delete(`/products/${deleting.id}`, {
+            onStart: () => setProcessing(true),
+            onFinish: () => {
+                setProcessing(false);
+                setDeleting(null);
+            },
+        });
     };
 
     const columns: Column<Product>[] = [
@@ -62,7 +71,7 @@ export default function Index({ products }: Props) {
                     </Link>
                     <button
                         type="button"
-                        onClick={() => destroy(product)}
+                        onClick={() => setDeleting(product)}
                         aria-label="Hapus"
                         title="Hapus"
                         className="rounded p-1.5 text-red-600 transition-colors hover:bg-red-50"
@@ -89,6 +98,16 @@ export default function Index({ products }: Props) {
                 rowKey={(product) => product.id}
                 searchPlaceholder="Cari produk…"
             />
+
+            <ConfirmDialog
+                open={deleting !== null}
+                title="Hapus produk"
+                processing={processing}
+                onConfirm={destroy}
+                onClose={() => setDeleting(null)}
+            >
+                Yakin ingin menghapus <strong>{deleting?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
+            </ConfirmDialog>
         </div>
     );
 }
