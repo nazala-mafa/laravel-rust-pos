@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import Logo from '@/components/Logo';
 import Toaster from '@/components/Toaster';
 
 type SharedProps = {
@@ -16,8 +17,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <header className="border-b bg-white">
                 <nav className="mx-auto flex max-w-3xl items-center justify-between p-4">
                     <div className="flex items-center gap-6">
-                        <Link href="/users" className="font-semibold">
-                            {name}
+                        <Link href="/users" aria-label={name}>
+                            <Logo className="h-7" />
                         </Link>
                         <Link href="/users">Users</Link>
                         <Link href="/products">Products</Link>
