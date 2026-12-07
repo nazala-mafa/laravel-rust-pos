@@ -4,13 +4,15 @@ import MasterCrud from '@/components/MasterCrud';
 import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
+import { activeNames, customerGroupStore, NO_GROUP, pricingRuleStore, useMaster } from './store';
 
 export default function PricingRules() {
+    const groups = [NO_GROUP, ...activeNames(useMaster(customerGroupStore))];
     return (
         <div className="w-full p-6">
             <PageHeader
                 title="Aturan Harga"
-                description="Atur harga khusus berdasarkan volume, periode, atau kelompok pelanggan."
+                description="Potongan otomatis per baris: isi kolom sesuai jenis aturan; yang terbesar dipakai."
             />
             <MasterCrud
                 noun="aturan harga"
@@ -18,43 +20,14 @@ export default function PricingRules() {
                 fields={[
                     { name: 'name', label: 'Nama' },
                     { name: 'type', label: 'Jenis', type: 'select', options: ['Volume', 'Periode', 'Kelompok'] },
-                    { name: 'condition', label: 'Syarat' },
+                    { name: 'minQty', label: 'Minimal jumlah (Volume)', type: 'number' },
+                    { name: 'validFrom', label: 'Berlaku mulai (Periode)', type: 'date', optional: true },
+                    { name: 'validTo', label: 'Berlaku sampai (Periode)', type: 'date', optional: true },
+                    { name: 'group', label: 'Kelompok (Kelompok)', type: 'select', options: groups },
                     { name: 'discount', label: 'Potongan', type: 'number', suffix: '%' },
                 ]}
-                initialRows={[
-                    {
-                        id: 1,
-                        active: true,
-                        name: 'Grosir 12+',
-                        type: 'Volume',
-                        condition: 'Beli minimal 12 pcs',
-                        discount: 5,
-                    },
-                    {
-                        id: 2,
-                        active: true,
-                        name: 'Promo Harbolnas',
-                        type: 'Periode',
-                        condition: '12 Des – 15 Des 2026',
-                        discount: 10,
-                    },
-                    {
-                        id: 3,
-                        active: true,
-                        name: 'Harga Reseller',
-                        type: 'Kelompok',
-                        condition: 'Kelompok Reseller',
-                        discount: 8,
-                    },
-                    {
-                        id: 4,
-                        active: false,
-                        name: 'Cuci Gudang 2025',
-                        type: 'Periode',
-                        condition: '1 – 31 Des 2025',
-                        discount: 15,
-                    },
-                ]}
+                initialRows={pricingRuleStore.get()}
+                onChange={pricingRuleStore.set}
             />
         </div>
     );

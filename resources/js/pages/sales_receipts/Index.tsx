@@ -12,10 +12,10 @@ export const base = '/app/penjualan/pembayaran';
 
 const columns: Column<Payment>[] = [
     { key: 'number', label: 'Nomor' },
-    { key: 'date', label: 'Tanggal' },
+    { key: 'date', label: 'Tanggal', filter: 'date' },
     { key: 'sale', label: 'Faktur' },
-    { key: 'customer', label: 'Pelanggan', value: (row) => saleByNumber(row.sale).customer },
-    { key: 'method', label: 'Metode' },
+    { key: 'customer', label: 'Pelanggan', filter: 'select', value: (row) => saleByNumber(row.sale).customer },
+    { key: 'method', label: 'Metode', filter: 'select' },
     {
         key: 'amount',
         label: 'Jumlah',

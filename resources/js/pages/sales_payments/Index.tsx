@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 import Tabs from '@/components/Tabs';
 
 import AuthLayout from '../../layouts/AuthLayout';
+import { DAMAGED, paymentMethodStore, RESTOCK, returnReasonStore } from '../sales_master/store';
 
 const tabs = ['Metode Pembayaran', 'Alasan Retur'];
 
@@ -30,11 +31,8 @@ export default function Index() {
                         { name: 'kind', label: 'Jenis', type: 'select', options: ['Kas', 'Bank'] },
                         { name: 'account', label: 'Akun COA' },
                     ]}
-                    initialRows={[
-                        { id: 1, active: true, name: 'Tunai', kind: 'Kas', account: '1-1100 Kas' },
-                        { id: 2, active: true, name: 'Transfer BCA', kind: 'Bank', account: '1-1210 Bank BCA' },
-                        { id: 3, active: true, name: 'QRIS', kind: 'Bank', account: '1-1220 Bank Mandiri' },
-                    ]}
+                    initialRows={paymentMethodStore.get()}
+                    onChange={paymentMethodStore.set}
                 />
             ) : (
                 <MasterCrud
@@ -47,14 +45,11 @@ export default function Index() {
                             name: 'restock',
                             label: 'Stok',
                             type: 'select',
-                            options: ['Kembali ke stok', 'Jadi barang rusak'],
+                            options: [RESTOCK, DAMAGED],
                         },
                     ]}
-                    initialRows={[
-                        { id: 1, active: true, name: 'Salah ukuran', restock: 'Kembali ke stok' },
-                        { id: 2, active: true, name: 'Tidak sesuai pesanan', restock: 'Kembali ke stok' },
-                        { id: 3, active: true, name: 'Cacat produksi', restock: 'Jadi barang rusak' },
-                    ]}
+                    initialRows={returnReasonStore.get()}
+                    onChange={returnReasonStore.set}
                 />
             )}
         </div>

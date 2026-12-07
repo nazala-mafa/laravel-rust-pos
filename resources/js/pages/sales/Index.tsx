@@ -16,6 +16,7 @@ import {
     outstandingOf,
     sales as seedSales,
     statusOf,
+    commissionOfSale,
     totalOf,
     type Sale,
     type SaleStatus,
@@ -30,14 +31,24 @@ const tone: Record<SaleStatus, 'teal' | 'amber' | 'gray'> = {
 
 const columns = (onDelete: (sale: Sale) => void): Column<Sale>[] => [
     { key: 'number', label: 'Nomor' },
-    { key: 'date', label: 'Tanggal' },
-    { key: 'customer', label: 'Pelanggan' },
+    { key: 'date', label: 'Tanggal', filter: 'date' },
+    { key: 'customer', label: 'Pelanggan', filter: 'select' },
+    { key: 'warehouse', label: 'Gudang', filter: 'select', hidden: true },
+    { key: 'salesRep', label: 'Sales', filter: 'select', render: (row) => row.salesRep ?? '—' },
+    { key: 'channel', label: 'Kanal', filter: 'select', render: (row) => row.channel ?? '—' },
     { key: 'dueDate', label: 'Jatuh tempo' },
     {
         key: 'total',
         label: 'Total',
         value: totalOf,
         render: (row) => <span className="tabular-nums">{formatDecimal(totalOf(row))}</span>,
+    },
+    {
+        key: 'commission',
+        label: 'Komisi',
+        hidden: true,
+        value: commissionOfSale,
+        render: (row) => <span className="tabular-nums">{formatDecimal(commissionOfSale(row))}</span>,
     },
     {
         key: 'outstanding',
@@ -49,6 +60,7 @@ const columns = (onDelete: (sale: Sale) => void): Column<Sale>[] => [
         key: 'status',
         label: 'Status',
         value: statusOf,
+        filter: 'select',
         render: (row) => (
             <span className="flex gap-1">
                 <Badge tone={tone[statusOf(row)]}>{statusOf(row)}</Badge>

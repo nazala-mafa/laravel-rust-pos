@@ -8,9 +8,11 @@ import FormLayout from '@/components/FormLayout';
 import FormPanel from '@/components/FormPanel';
 import PageHeader from '@/components/PageHeader';
 import SearchableSelect from '@/components/SearchableSelect';
+import QuickSelect from '@/components/QuickSelect';
 import { formatDecimal } from '@/lib/number';
 
 import AuthLayout from '../../layouts/AuthLayout';
+import { addRow, paymentMethodStore } from '../sales_master/store';
 import { methods, outstandingOf, sales, today } from '../sales/data';
 import { base } from './Index';
 
@@ -23,7 +25,7 @@ const label = (number: string) => {
 // Pratinjau: belum mengirim ke server, hanya menampilkan toast lalu kembali ke daftar.
 export default function Create() {
     const [number, setNumber] = useState(open[0].number);
-    const [method, setMethod] = useState(methods[0]);
+    const [method, setMethod] = useState(methods()[0]);
     const [error, setError] = useState<string>();
     const sale = open.find((s) => s.number === number)!;
     const outstanding = outstandingOf(sale);
@@ -59,11 +61,14 @@ export default function Create() {
                             </div>
                             <div className="flex flex-col gap-1">
                                 Metode pembayaran
-                                <SearchableSelect
-                                    options={methods}
+                                <QuickSelect
+                                    options={methods()}
                                     value={method}
                                     onChange={setMethod}
-                                    className="w-full"
+                                    noun="metode pembayaran"
+                                    onCreate={({ name }) =>
+                                        addRow(paymentMethodStore, { name, kind: 'Bank', account: '' })
+                                    }
                                 />
                             </div>
                             <Field

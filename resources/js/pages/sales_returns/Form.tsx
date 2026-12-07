@@ -8,9 +8,11 @@ import FormLayout from '@/components/FormLayout';
 import FormPanel from '@/components/FormPanel';
 import PageHeader from '@/components/PageHeader';
 import SearchableSelect from '@/components/SearchableSelect';
+import QuickSelect from '@/components/QuickSelect';
 import { formatDecimal } from '@/lib/number';
 
-import { imageOf, returnReasons, sales, today, unitPrice, type SaleReturn } from '../sales/data';
+import { imageOf, netUnitPrice, returnReasons, sales, today, type SaleReturn } from '../sales/data';
+import { addRow, RESTOCK, returnReasonStore } from '../sales_master/store';
 import { base } from './Index';
 
 const done = sales.filter((s) => !s.draft);
@@ -22,7 +24,8 @@ const label = (number: string) => {
 // Pratinjau: belum mengirim ke server, hanya menampilkan toast lalu kembali ke daftar.
 export default function Form({ ret }: { ret?: SaleReturn }) {
     const [number, setNumber] = useState(ret?.sale ?? done[0].number);
-    const [reason, setReason] = useState(ret?.reason ?? returnReasons[0].name);
+    const reasons = returnReasons();
+    const [reason, setReason] = useState(ret?.reason ?? reasons[0].name);
     const [qtys, setQtys] = useState<number[]>(() => {
         const index = done.find((s) => s.number === ret?.sale)?.lines.findIndex((l) => l.sku === ret?.sku) ?? -1;
         return index < 0 ? [] : Object.assign([], { [index]: ret!.qty });
@@ -30,12 +33,10 @@ export default function Form({ ret }: { ret?: SaleReturn }) {
     const [error, setError] = useState<string>();
     const [search, setSearch] = useState('');
     const sale = done.find((s) => s.number === number)!;
-    const restock = returnReasons.find((r) => r.name === reason)?.restock;
+    const restock = reasons.find((r) => r.name === reason)?.restock;
 
     const refund = sale.lines.reduce(
-        (sum, line, i) =>
-            sum +
-            (qtys[i] ?? 0) * unitPrice(line.sku, sale.customer) * (1 - line.discount / 100) * (1 + sale.taxRate / 100),
+        (sum, line, i) => sum + (qtys[i] ?? 0) * netUnitPrice(sale, line) * (1 + sale.taxRate / 100),
         0,
     );
 
@@ -134,11 +135,12 @@ export default function Form({ ret }: { ret?: SaleReturn }) {
                                 </div>
                                 <div className="flex flex-col gap-1">
                                     Alasan retur
-                                    <SearchableSelect
-                                        options={returnReasons.map((r) => r.name)}
+                                    <QuickSelect
+                                        options={reasons.map((r) => r.name)}
                                         value={reason}
                                         onChange={setReason}
-                                        className="w-full"
+                                        noun="alasan retur"
+                                        onCreate={({ name }) => addRow(returnReasonStore, { name, restock: RESTOCK })}
                                     />
                                 </div>
                                 <Field

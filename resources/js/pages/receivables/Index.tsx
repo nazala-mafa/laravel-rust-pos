@@ -7,7 +7,7 @@ import { formatDecimal } from '@/lib/number';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import { customers } from '../customers/data';
-import { outstandingOf, sales, today } from '../sales/data';
+import { creditScoreOf, outstandingOf, sales, today } from '../sales/data';
 
 interface Row {
     id: number;
@@ -61,6 +61,21 @@ const columns: Column<Row>[] = [
         key: 'creditLimit',
         label: 'Credit Limit',
         render: (row) => <span className="tabular-nums">{row.creditLimit ? formatDecimal(row.creditLimit) : '—'}</span>,
+    },
+    {
+        key: 'risk',
+        label: 'Risiko kredit',
+        filter: 'select',
+        value: (row) => String(creditScoreOf(row.customer)?.risk ?? ''),
+        render: (row) => {
+            const score = creditScoreOf(row.customer);
+            if (!score) return '—';
+            return (
+                <Badge tone={score.risk === 'Tinggi' ? 'red' : score.risk === 'Sedang' ? 'amber' : 'teal'}>
+                    {String(score.risk)} · {Number(score.score)}
+                </Badge>
+            );
+        },
     },
     {
         key: 'status',

@@ -7,8 +7,12 @@ export interface DateRange {
 }
 
 interface Props {
+    // Boleh kosong ({ from: '', to: '' }) bila rentang opsional, mis. untuk filter tabel.
     value: DateRange;
     onChange: (range: DateRange) => void;
+    // Tombol x untuk mengosongkan rentang; placeholder tampil saat kosong.
+    clearable?: boolean;
+    placeholder?: string;
 }
 
 const MONTHS = [
@@ -50,7 +54,7 @@ const presets: { label: string; range: (today: Date) => [Date, Date] }[] = [
 
 // Kalender kiri menampilkan bulan tanggal awal, kanan bulan berikutnya; keduanya bisa digeser sendiri-sendiri.
 const initialMonths = (key: string): [Date, Date] => {
-    const start = fromKey(key);
+    const start = key ? fromKey(key) : new Date();
     return [new Date(start.getFullYear(), start.getMonth(), 1), new Date(start.getFullYear(), start.getMonth() + 1, 1)];
 };
 
@@ -249,7 +253,12 @@ function Month({
 
 // Pemilih rentang tanggal: dua kalender berdampingan + pintasan rentang. Rentang baru diterapkan
 // setelah tanggal akhir dipilih (klik pertama = awal, klik kedua = akhir).
-export default function DateRangePicker({ value, onChange }: Props) {
+export default function DateRangePicker({
+    value,
+    onChange,
+    clearable = false,
+    placeholder = 'Pilih rentang tanggal',
+}: Props) {
     const [open, setOpen] = useState(false);
     const [months, setMonths] = useState<[Date, Date]>(() => initialMonths(value.from));
     const [anchor, setAnchor] = useState<string | null>(null);
@@ -311,14 +320,27 @@ export default function DateRangePicker({ value, onChange }: Props) {
                 className="control min-w-64"
             >
                 <Icon name="calendar" className="size-4 text-gray-500" />
-                <span className="flex-1 text-left">
-                    {formatDisplay(value.from)} – {formatDisplay(value.to)}
+                <span className={`flex-1 text-left ${value.from ? '' : 'text-gray-400'}`}>
+                    {value.from ? `${formatDisplay(value.from)} – ${formatDisplay(value.to)}` : placeholder}
                 </span>
                 <Icon
                     name="chevronDown"
-                    className={`size-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+                    className={`size-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''} ${clearable && value.from ? 'mr-5' : ''}`}
                 />
             </button>
+            {clearable && value.from && (
+                <button
+                    type="button"
+                    aria-label="Kosongkan rentang tanggal"
+                    onClick={() => {
+                        onChange({ from: '', to: '' });
+                        setOpen(false);
+                    }}
+                    className="hover-tint absolute top-1/2 right-8 -translate-y-1/2 rounded p-0.5 text-gray-400"
+                >
+                    <Icon name="x" className="size-3.5" />
+                </button>
+            )}
 
             {open && (
                 <div

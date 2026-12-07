@@ -270,6 +270,12 @@ export default function DesignSystem() {
                             <Field name="nama" label="Teks" placeholder="Nama produk" />
                             <Field name="password" label="Kata sandi" type="password" defaultValue="rahasia123" />
                             <Field name="harga" label="Angka (pemisah ribuan)" type="number" defaultValue="1500000" />
+                            <Field
+                                name="telepon"
+                                label="Telepon (prefix +62)"
+                                type="tel"
+                                defaultValue="0812-3456-7890"
+                            />
                             <Field name="galat" label="Dengan galat" defaultValue="" error="Kolom ini wajib diisi." />
                         </>
                     }

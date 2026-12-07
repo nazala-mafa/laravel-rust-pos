@@ -13,14 +13,36 @@ import QuickAddModal from '@/components/QuickAddModal';
 import SearchableSelect from '@/components/SearchableSelect';
 import { formatDecimal } from '@/lib/number';
 
+import QuickSelect from '@/components/QuickSelect';
+import {
+    activeNames,
+    addRow,
+    channelStore,
+    customerAddressStore,
+    discountTypeStore,
+    priceListStore,
+    salesRepStore,
+    taxStore,
+    termStore,
+    useMaster,
+} from '../sales_master/store';
 import { customers as seedCustomers, type Customer } from '../customers/data';
 import {
+    addressesOf,
+    addressOf,
+    commissionOf,
+    creditScoreOf,
     base,
     catalog,
+    dueDateOf,
     imageOf,
     lineTotal,
+    loyaltyOf,
+    pointsEarned,
+    ruleOf,
     skus,
-    taxes as seedTaxes,
+    taxes as activeTaxes,
+    termDays,
     today,
     totals,
     unitPrice,
@@ -63,13 +85,42 @@ export default function Form({ sale }: { sale?: Sale }) {
     const next = useRef(sale ? sale.lines.length : 1);
     const [customers, setCustomers] = useState<Customer[]>(seedCustomers);
     const [warehouses, setWarehouses] = useState(seedWarehouses);
-    const [taxes, setTaxes] = useState(seedTaxes);
+    useMaster(taxStore);
+    const taxes = activeTaxes();
     const [settings, setSettings] = useState(loadSettings);
     const [configOpen, setConfigOpen] = useState(false);
+    const reps = activeNames(useMaster(salesRepStore));
+    const channels = activeNames(useMaster(channelStore));
     const [quick, setQuick] = useState<'customer' | 'warehouse' | 'tax'>();
     const customerNames = customers.filter((c) => c.active).map((c) => c.name);
     const [customer, setCustomer] = useState(sale?.customer ?? customerNames[0]);
+    const terms = activeNames(useMaster(termStore));
+    useMaster(customerAddressStore);
+    const firstLabel = (name: string, kind: 'Tagih' | 'Kirim') => String(addressesOf(name, kind)[0]?.label ?? '');
+    const termOf = (name: string) => customers.find((c) => c.name === name)?.term ?? '';
+    const [term, setTerm] = useState(sale?.term ?? termOf(customer));
+    const [billing, setBilling] = useState(sale?.billingAddress ?? firstLabel(customer, 'Tagih'));
+    const [shipping, setShipping] = useState(sale?.shippingAddress ?? firstLabel(customer, 'Kirim'));
+    // Ganti pelanggan = ganti tempo bawaan dan alamat, karena alamat milik pelanggan tertentu.
+    const changeCustomer = (name: string) => {
+        setCustomer(name);
+        setTerm(termOf(name));
+        setBilling(firstLabel(name, 'Tagih'));
+        setShipping(firstLabel(name, 'Kirim'));
+    };
     const [warehouse, setWarehouse] = useState(sale?.warehouse ?? warehouses[0]);
+    const [rep, setRep] = useState(sale?.salesRep ?? '');
+    const [channelName, setChannelName] = useState(sale?.channel ?? '');
+    const channel = channelName || undefined;
+    const [date, setDate] = useState(sale?.date ?? today);
+    useMaster(discountTypeStore);
+    const discountTypes = activeNames(discountTypeStore.get());
+    const [discountName, setDiscountName] = useState(sale?.discountType ?? '');
+    const profile = customers.find((c) => c.name === customer);
+    const program = loyaltyOf(customer);
+    const [redeem, setRedeem] = useState(sale?.redeemPoints ?? 0);
+    const redeemPoints = program ? Math.min(redeem, profile?.points ?? 0) : 0;
+    const pricing = { customer, channel, date, discountType: discountName || undefined, redeemPoints };
     const [tax, setTax] = useState(taxes.find((t) => t.rate === sale?.taxRate)?.name ?? taxes[0].name);
     const [rows, setRows] = useState<Row[]>(
         sale
@@ -98,14 +149,17 @@ export default function Form({ sale }: { sale?: Sale }) {
         );
     };
 
-    const rate = taxes.find((t) => t.name === tax)?.rate ?? 0;
-    const sum = totals(rows, customer, rate);
-    const profile = customers.find((c) => c.name === customer);
+    const rate = taxes.find((t) => t.name === tax)?.rate ?? 0; // tanpa pajak = 0
+    const sum = totals(rows, pricing, rate);
     const overLimit =
         !!profile &&
-        profile.term !== 'Tunai' &&
+        termDays(term) > 0 &&
         profile.creditLimit > 0 &&
         profile.receivable + sum.total > profile.creditLimit;
+    const credit = creditScoreOf(customer);
+    const highRisk = credit?.risk === 'Tinggi' && termDays(term) > 0;
+    const commission = commissionOf(rows, pricing, rep);
+    const earned = pointsEarned(rows, pricing);
 
     const onSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -115,8 +169,12 @@ export default function Form({ sale }: { sale?: Sale }) {
             return;
         }
         if (intent === 'finish') {
-            overLimit
-                ? toast.warning('Penjualan melebihi Credit Limit pelanggan, tetap diselesaikan.')
+            overLimit || highRisk
+                ? toast.warning(
+                      overLimit
+                          ? 'Penjualan melebihi Credit Limit pelanggan, tetap diselesaikan.'
+                          : 'Skor kredit pelanggan berisiko tinggi, tetap diselesaikan.',
+                  )
                 : toast.success('Penjualan diselesaikan.');
         } else {
             toast.success(sale ? 'Draf penjualan diperbarui.' : 'Draf penjualan disimpan.');
@@ -131,7 +189,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                 description={
                     sale
                         ? 'Perbarui draf faktur sebelum diselesaikan.'
-                        : 'Pilih pelanggan dan SKU; harga mengikuti Price List kelompok pelanggan.'
+                        : 'Pilih pelanggan dan SKU; harga mengikuti Price List, lalu Aturan Harga yang berlaku.'
                 }
                 actions={
                     <button
@@ -155,7 +213,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                                     <ProductCatalog
                                         items={catalog.map((item) => ({
                                             ...item,
-                                            price: unitPrice(item.sku, customer),
+                                            price: unitPrice(item.sku, customer, channel),
                                         }))}
                                         pageSize={settings.pageSize}
                                         showImage={settings.showImage}
@@ -197,8 +255,14 @@ export default function Form({ sale }: { sale?: Sale }) {
                                         >
                                             <p className="font-medium">{row.sku}</p>
                                             <span className="text-sm text-gray-500">
-                                                Harga {formatDecimal(unitPrice(row.sku, customer))}
+                                                Harga {formatDecimal(unitPrice(row.sku, customer, channel))}
                                             </span>
+                                            {ruleOf(row, pricing) && (
+                                                <span className="block text-sm text-teal-700">
+                                                    {ruleOf(row, pricing)?.name} −
+                                                    {formatDecimal(Number(ruleOf(row, pricing)?.discount))}%
+                                                </span>
+                                            )}
                                         </div>
                                         <div
                                             className={`grid grid-cols-2 gap-2 px-3 ${wide ? 'md:w-96 md:shrink-0 md:grid-cols-3 md:py-3' : ''}`}
@@ -226,7 +290,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                                                     Subtotal
                                                     <input
                                                         disabled
-                                                        value={formatDecimal(lineTotal(row, customer))}
+                                                        value={formatDecimal(lineTotal(row, pricing))}
                                                         className="rounded border bg-black/5 px-3 py-2 text-right tabular-nums"
                                                     />
                                                 </label>
@@ -242,7 +306,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                                             >
                                                 {!wide && (
                                                     <span className="font-medium tabular-nums">
-                                                        {formatDecimal(lineTotal(row, customer))}
+                                                        {formatDecimal(lineTotal(row, pricing))}
                                                     </span>
                                                 )}
                                                 {rows.length > 1 && (
@@ -271,14 +335,79 @@ export default function Form({ sale }: { sale?: Sale }) {
                                     <SearchableSelect
                                         options={customerNames}
                                         value={customer}
-                                        onChange={setCustomer}
+                                        onChange={changeCustomer}
                                         createLabel="Tambah pelanggan"
                                         onCreate={() => setQuick('customer')}
                                         className="w-full"
                                     />
                                     <span className="text-sm text-gray-500">
                                         {profile?.group} · {profile?.term}
+                                        {credit ? ` · Skor kredit ${credit.score} (${credit.risk})` : ''}
+                                        {program ? ` · ${program.name}` : ''}
                                     </span>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    Tempo bayar
+                                    <QuickSelect
+                                        options={terms}
+                                        value={term}
+                                        onChange={setTerm}
+                                        noun="tempo bayar"
+                                        fields={[
+                                            { name: 'name', label: 'Nama' },
+                                            { name: 'days', label: 'Jatuh tempo (hari)', type: 'number' },
+                                        ]}
+                                        onCreate={({ name, days }) => addRow(termStore, { name, days: Number(days) })}
+                                    />
+                                    <span className="text-sm text-gray-500">
+                                        Jatuh tempo {dueDateOf(date, term) || '—'}
+                                    </span>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    Alamat tagih
+                                    <QuickSelect
+                                        options={addressesOf(customer, 'Tagih').map((a) => String(a.label))}
+                                        value={billing}
+                                        onChange={setBilling}
+                                        noun="alamat tagih"
+                                        clearable
+                                        emptyLabel="Alamat utama pelanggan"
+                                        fields={[
+                                            { name: 'label', label: 'Label' },
+                                            { name: 'address', label: 'Alamat' },
+                                        ]}
+                                        onCreate={({ label, address }) =>
+                                            addRow(
+                                                customerAddressStore,
+                                                { customer, kind: 'Tagih', label, address },
+                                                'label',
+                                            )
+                                        }
+                                    />
+                                    <span className="text-sm text-gray-500">{addressOf(customer, billing)}</span>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    Alamat kirim
+                                    <QuickSelect
+                                        options={addressesOf(customer, 'Kirim').map((a) => String(a.label))}
+                                        value={shipping}
+                                        onChange={setShipping}
+                                        noun="alamat kirim"
+                                        clearable
+                                        emptyLabel="Alamat utama pelanggan"
+                                        fields={[
+                                            { name: 'label', label: 'Label' },
+                                            { name: 'address', label: 'Alamat' },
+                                        ]}
+                                        onCreate={({ label, address }) =>
+                                            addRow(
+                                                customerAddressStore,
+                                                { customer, kind: 'Kirim', label, address },
+                                                'label',
+                                            )
+                                        }
+                                    />
+                                    <span className="text-sm text-gray-500">{addressOf(customer, shipping)}</span>
                                 </div>
                                 <div className="flex flex-col gap-1">
                                     Gudang
@@ -291,11 +420,54 @@ export default function Form({ sale }: { sale?: Sale }) {
                                         className="w-full"
                                     />
                                 </div>
+                                <div className="flex flex-col gap-1">
+                                    Sales
+                                    <QuickSelect
+                                        options={reps}
+                                        value={rep}
+                                        onChange={setRep}
+                                        noun="sales"
+                                        clearable
+                                        emptyLabel="Tanpa sales"
+                                        fields={[
+                                            { name: 'name', label: 'Nama' },
+                                            { name: 'phone', label: 'Telepon', type: 'tel', required: false },
+                                            { name: 'area', label: 'Wilayah', required: false },
+                                        ]}
+                                        onCreate={({ name, phone, area }) =>
+                                            addRow(salesRepStore, { name, phone: phone ?? '', area: area ?? '' })
+                                        }
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    Kanal
+                                    <QuickSelect
+                                        options={channels}
+                                        value={channelName}
+                                        onChange={setChannelName}
+                                        noun="kanal"
+                                        clearable
+                                        emptyLabel="Tanpa kanal"
+                                        onCreate={({ name }) =>
+                                            addRow(channelStore, {
+                                                name,
+                                                kind: 'Toko',
+                                                priceList: activeNames(priceListStore.get())[0],
+                                            })
+                                        }
+                                    />
+                                    <span className="text-sm text-gray-500">
+                                        {channel
+                                            ? `Harga mengikuti ${channelStore.get().find((c) => c.name === channel)?.priceList}`
+                                            : 'Harga mengikuti kelompok pelanggan'}
+                                    </span>
+                                </div>
                                 <Field
                                     name="date"
                                     label="Tanggal"
                                     type="date"
-                                    defaultValue={sale?.date ?? today}
+                                    value={date}
+                                    onChange={(event) => setDate(event.target.value)}
                                     required
                                 />
                             </FormPanel>
@@ -308,17 +480,86 @@ export default function Form({ sale }: { sale?: Sale }) {
                                         onChange={setTax}
                                         createLabel="Tambah pajak"
                                         onCreate={() => setQuick('tax')}
+                                        clearable
+                                        emptyLabel="Tanpa pajak"
                                         className="w-full"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    Jenis diskon
+                                    <QuickSelect
+                                        options={discountTypes}
+                                        value={discountName}
+                                        onChange={setDiscountName}
+                                        noun="jenis diskon"
+                                        clearable
+                                        emptyLabel="Tanpa diskon"
+                                        fields={[
+                                            { name: 'name', label: 'Nama' },
+                                            { name: 'value', label: 'Nilai (persen)', type: 'number' },
+                                        ]}
+                                        onCreate={({ name, value }) =>
+                                            addRow(discountTypeStore, { name, kind: 'Persen', value: Number(value) })
+                                        }
                                     />
                                 </div>
                                 <dl className="grid grid-cols-2 gap-y-1 text-sm">
                                     <dt className="text-gray-500">Subtotal</dt>
                                     <dd className="text-right tabular-nums">{formatDecimal(sum.subtotal)}</dd>
+                                    {sum.discount > 0 && (
+                                        <>
+                                            <dt className="text-gray-500">Diskon</dt>
+                                            <dd className="text-right tabular-nums">−{formatDecimal(sum.discount)}</dd>
+                                        </>
+                                    )}
                                     <dt className="text-gray-500">Pajak</dt>
                                     <dd className="text-right tabular-nums">{formatDecimal(sum.tax)}</dd>
+                                    {sum.pointsValue > 0 && (
+                                        <>
+                                            <dt className="text-gray-500">Tukar {formatDecimal(redeemPoints)} poin</dt>
+                                            <dd className="text-right tabular-nums">
+                                                −{formatDecimal(sum.pointsValue)}
+                                            </dd>
+                                        </>
+                                    )}
                                     <dt className="font-medium">Total</dt>
                                     <dd className="text-right font-medium tabular-nums">{formatDecimal(sum.total)}</dd>
+                                    {rep && (
+                                        <>
+                                            <dt className="text-gray-500">Komisi {rep}</dt>
+                                            <dd className="text-right tabular-nums">{formatDecimal(commission)}</dd>
+                                        </>
+                                    )}
+                                    {program && (
+                                        <>
+                                            <dt className="text-gray-500">Poin diperoleh</dt>
+                                            <dd className="text-right tabular-nums">{formatDecimal(earned)}</dd>
+                                        </>
+                                    )}
                                 </dl>
+                                {program && (
+                                    <div className="flex flex-col gap-1">
+                                        <Field
+                                            key={customer}
+                                            name="redeem_points"
+                                            label="Tukar poin"
+                                            type="number"
+                                            decimals={0}
+                                            defaultValue={redeem}
+                                            onValueChange={(v) => setRedeem(Number(v || 0))}
+                                        />
+                                        <span className="text-sm text-gray-500">
+                                            Saldo {formatDecimal(profile?.points ?? 0)} poin · 1 poin ={' '}
+                                            {formatDecimal(Number(program.redeem))}
+                                        </span>
+                                    </div>
+                                )}
+                                {highRisk && (
+                                    <p className="rounded bg-red-50 p-2 text-sm text-red-600">
+                                        Skor kredit {credit?.score} (risiko {String(credit?.risk).toLowerCase()}) untuk
+                                        penjualan kredit.
+                                    </p>
+                                )}
                                 {overLimit && (
                                     <p className="rounded bg-red-50 p-2 text-sm text-red-600">
                                         Total ini membuat piutang melebihi Credit Limit{' '}
@@ -412,7 +653,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                 title="Tambah pelanggan"
                 fields={[
                     { name: 'name', label: 'Nama' },
-                    { name: 'phone', label: 'Telepon', required: false },
+                    { name: 'phone', label: 'Telepon', type: 'tel', required: false },
                 ]}
                 onClose={() => setQuick(undefined)}
                 onSave={({ name, phone }) => {
@@ -428,12 +669,14 @@ export default function Form({ sale }: { sale?: Sale }) {
                             phone: phone ?? '',
                             email: '',
                             address: '',
+                            loyalty: '',
+                            points: 0,
                             creditLimit: 0,
                             receivable: 0,
                             active: true,
                         },
                     ]);
-                    setCustomer(name.trim());
+                    changeCustomer(name.trim());
                     toast.success('Pelanggan ditambahkan.');
                 }}
             />
@@ -457,7 +700,16 @@ export default function Form({ sale }: { sale?: Sale }) {
                 ]}
                 onClose={() => setQuick(undefined)}
                 onSave={({ name, rate }) => {
-                    setTaxes([...taxes, { name: name.trim(), rate: Math.min(100, Number(rate)) }]);
+                    taxStore.set([
+                        ...taxStore.get(),
+                        {
+                            id: Math.max(0, ...taxStore.get().map((t) => t.id)) + 1,
+                            active: true,
+                            name: name.trim(),
+                            rate: Math.min(100, Number(rate)),
+                            mode: 'Belum termasuk pajak',
+                        },
+                    ]);
                     setTax(name.trim());
                     toast.success('Pajak ditambahkan.');
                 }}

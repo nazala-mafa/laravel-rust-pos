@@ -1,20 +1,43 @@
+import type { MasterRow } from '@/components/MasterCrud';
 import { customers } from '../customers/data';
+import {
+    activeNames,
+    channelStore,
+    commissionRuleStore,
+    creditScoreStore,
+    customerAddressStore,
+    discountTypeStore,
+    loyaltyStore,
+    NO_GROUP,
+    pricingRuleStore,
+    customerGroupStore,
+    paymentMethodStore,
+    priceListStore,
+    RESTOCK,
+    returnReasonStore,
+    segmentStore,
+    SEGMENT_METRICS,
+    taxStore,
+    termStore,
+    type MasterStore,
+} from '../sales_master/store';
 
 // Data contoh untuk pratinjau Transaksi Penjualan; belum terhubung ke jurnal atau stok.
 export const base = '/app/penjualan/penjualan';
 export const today = '2026-12-07';
 
+// Gudang masih konstanta: modul Gudang sudah berbackend, belum ada props yang diteruskan ke pratinjau ini.
 export const warehouses = ['Gudang Utama', 'Gudang Cabang'];
-export const methods = ['Tunai', 'Transfer BCA', 'QRIS'];
-export const taxes = [
-    { name: 'PPN 11%', rate: 11 },
-    { name: 'Bebas Pajak', rate: 0 },
-];
-export const returnReasons = [
-    { name: 'Salah ukuran', restock: true },
-    { name: 'Tidak sesuai pesanan', restock: true },
-    { name: 'Cacat produksi', restock: false },
-];
+
+const active = (store: MasterStore) => store.get().filter((r) => r.active);
+export const methods = () => activeNames(paymentMethodStore.get());
+// Pajak "sudah termasuk" belum didukung perhitungan totals(), jadi hanya yang belum termasuk yang ditawarkan.
+export const taxes = () =>
+    active(taxStore)
+        .filter((r) => r.mode === 'Belum termasuk pajak')
+        .map((r) => ({ name: String(r.name), rate: Number(r.rate) }));
+export const returnReasons = () =>
+    active(returnReasonStore).map((r) => ({ name: String(r.name), restock: r.restock === RESTOCK }));
 
 // Gambar contoh berupa ilustrasi SVG sederhana; produk sungguhan memakai foto dari penyimpanan.
 const art = (color: string, shape: string) =>
@@ -26,16 +49,19 @@ const products = [
     {
         label: 'KPS-001-M · Kaos Polos M',
         price: 85000,
+        cost: 52000,
         image: art('#ccfbf1', '<path d="M20 14l-10 8 6 8 6-4v26h24V26l6 4 6-8-10-8-6 4h-12z" fill="#0f766e"/>'),
     },
     {
         label: 'JNS-014-32 · Celana Jeans 32',
         price: 185000,
+        cost: 120000,
         image: art('#dbeafe', '<path d="M20 8h24l4 48H36l-4-30-4 30H16z" fill="#1d4ed8"/>'),
     },
     {
         label: 'TAS-203 · Tas Ransel',
         price: 149000,
+        cost: 95000,
         image: art(
             '#fef3c7',
             '<rect x="16" y="16" width="32" height="40" rx="8" fill="#b45309"/><rect x="22" y="34" width="20" height="10" rx="2" fill="#fcd34d"/>',
@@ -73,27 +99,48 @@ extras.forEach((name, i) => {
     products.push({
         label: `PRD-${String(i + 1).padStart(3, '0')} · ${name}`,
         price: 45000 + i * 12500,
+        cost: Math.round((45000 + i * 12500) * 0.62),
         image: art(bg, `<circle cx="32" cy="32" r="${14 + (i % 4) * 3}" fill="${fg}"/>`),
     });
 });
 export const catalog = products.map((p) => ({ sku: p.label, image: p.image, price: p.price }));
 export const skus = products.map((p) => p.label);
+export const costOf = (sku: string) => products.find((p) => p.label === sku)?.cost ?? 0;
 export const imageOf = (sku: string) => products.find((p) => p.label === sku)?.image ?? '';
-
-// Pengali harga dasar per kelompok pelanggan (Price List).
-const groupFactor: Record<string, number> = {
-    Umum: 1,
-    Reseller: 0.9,
-    Grosir: 0.8,
-    Korporat: 0.85,
-};
 
 export const customerOf = (name: string) => customers.find((c) => c.name === name);
 
-export const unitPrice = (sku: string, customer: string) => {
+// Kanal dengan Price List menggantikan harga kelompok pelanggan; tanpa kanal, harga mengikuti kelompoknya.
+export const unitPrice = (sku: string, customer: string, channel?: string) => {
     const base = products.find((p) => p.label === sku)?.price ?? 0;
-    return Math.round(base * (groupFactor[customerOf(customer)?.group ?? 'Umum'] ?? 1));
+    const group = customerOf(customer)?.group;
+    const priceList =
+        channelStore.get().find((c) => c.name === channel)?.priceList ??
+        customerGroupStore.get().find((g) => g.name === group)?.priceList;
+    const discount = Number(priceListStore.get().find((p) => p.name === priceList)?.discount ?? 0);
+    return Math.round(base * (1 - discount / 100));
 };
+
+// Tanggal dihitung di UTC agar tidak bergeser oleh zona waktu.
+export const addDays = (date: string, days: number) => {
+    const start = new Date(`${date}T00:00:00Z`);
+    if (Number.isNaN(start.getTime())) return '';
+    start.setUTCDate(start.getUTCDate() + days);
+    return start.toISOString().slice(0, 10);
+};
+
+export const termDays = (term?: string) => Number(termStore.get().find((t) => t.name === term)?.days ?? 0);
+export const dueDateOf = (date: string, term?: string) => addDays(date, termDays(term));
+
+// Alamat berlabel milik pelanggan; tanpa label (atau tak ditemukan) memakai alamat utama pelanggan.
+export const addressesOf = (customer: string, kind: 'Tagih' | 'Kirim') =>
+    active(customerAddressStore).filter((a) => a.customer === customer && a.kind === kind);
+export const addressOf = (customer: string, label?: string) =>
+    String(
+        customerAddressStore.get().find((a) => a.customer === customer && a.label === label)?.address ??
+            customerOf(customer)?.address ??
+            '',
+    );
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
@@ -103,14 +150,91 @@ export interface Line {
     discount: number;
 }
 
-export const lineTotal = (line: Line, customer: string) =>
-    round(line.qty * unitPrice(line.sku, customer) * (1 - line.discount / 100));
-
-export function totals(lines: Line[], customer: string, taxRate: number) {
-    const subtotal = round(lines.reduce((sum, line) => sum + lineTotal(line, customer), 0));
-    const tax = round((subtotal * taxRate) / 100);
-    return { subtotal, tax, total: round(subtotal + tax) };
+// Konteks harga sebuah faktur; Sale dan state form sama-sama memenuhinya.
+export interface Pricing {
+    customer: string;
+    channel?: string;
+    date: string;
+    discountType?: string;
+    // Poin loyalti yang ditukar pada faktur ini.
+    redeemPoints?: number;
 }
+
+const ruleApplies = (rule: MasterRow, line: Line, pricing: Pricing) => {
+    switch (rule.type) {
+        case 'Volume':
+            return Number(rule.minQty) > 0 && line.qty >= Number(rule.minQty);
+        case 'Periode':
+            return (
+                (!!rule.validFrom || !!rule.validTo) &&
+                (!rule.validFrom || pricing.date >= rule.validFrom) &&
+                (!rule.validTo || pricing.date <= rule.validTo)
+            );
+        case 'Kelompok':
+            return rule.group !== NO_GROUP && rule.group === customerOf(pricing.customer)?.group;
+        default:
+            return false;
+    }
+};
+
+// Aturan Harga tidak ditumpuk: potongan terbesar yang berlaku dipakai.
+export const ruleOf = (line: Line, pricing: Pricing) =>
+    active(pricingRuleStore)
+        .filter((rule) => ruleApplies(rule, line, pricing))
+        .sort((a, b) => Number(b.discount) - Number(a.discount))[0];
+
+export const lineTotal = (line: Line, pricing: Pricing) =>
+    round(
+        line.qty *
+            unitPrice(line.sku, pricing.customer, pricing.channel) *
+            (1 - Number(ruleOf(line, pricing)?.discount ?? 0) / 100) *
+            (1 - line.discount / 100),
+    );
+
+// Jenis diskon faktur: Persen dari subtotal, Nominal dan Promo berupa potongan tetap (tidak melebihi subtotal).
+export const discountOf = (subtotal: number, discountType?: string) => {
+    const type = discountTypeStore.get().find((t) => t.active && t.name === discountType);
+    if (!type) return 0;
+    return round(
+        type.kind === 'Persen' ? (subtotal * Number(type.value)) / 100 : Math.min(subtotal, Number(type.value)),
+    );
+};
+
+export function totals(lines: Line[], pricing: Pricing, taxRate: number) {
+    const subtotal = round(lines.reduce((sum, line) => sum + lineTotal(line, pricing), 0));
+    const discount = discountOf(subtotal, pricing.discountType);
+    const tax = round(((subtotal - discount) * taxRate) / 100);
+    // Penukaran poin mengurangi total tagihan setelah pajak, dibatasi tidak melebihi tagihan.
+    const beforePoints = round(subtotal - discount + tax);
+    const pointsValue = Math.min(beforePoints, round((pricing.redeemPoints ?? 0) * redeemRateOf(pricing.customer)));
+    return { subtotal, discount, tax, pointsValue, total: round(beforePoints - pointsValue) };
+}
+
+export const loyaltyOf = (customer: string) => {
+    const program = customerOf(customer)?.loyalty;
+    return program ? active(loyaltyStore).find((p) => p.name === program) : undefined;
+};
+const redeemRateOf = (customer: string) => Number(loyaltyOf(customer)?.redeem ?? 0);
+
+// Poin diperoleh dari belanja bersih (setelah diskon, sebelum pajak) per kelipatan nilai program.
+export const pointsEarned = (lines: Line[], pricing: Pricing) => {
+    const spend = Number(loyaltyOf(pricing.customer)?.spend ?? 0);
+    if (spend <= 0) return 0;
+    const { subtotal, discount } = totals(lines, pricing, 0);
+    return Math.floor((subtotal - discount) / spend);
+};
+
+// Komisi sales mengikuti aturan aktif atas nama sales tersebut: Omzet = belanja bersih, Laba kotor = dikurangi HPP.
+export const commissionOf = (lines: Line[], pricing: Pricing, rep?: string) => {
+    const rule = active(commissionRuleStore).find((r) => r.rep === rep);
+    if (!rule) return 0;
+    const { subtotal, discount } = totals(lines, pricing, 0);
+    const net = subtotal - discount;
+    const cost = lines.reduce((sum, line) => sum + line.qty * costOf(line.sku), 0);
+    return round((Math.max(0, rule.basis === 'Laba kotor' ? net - cost : net) * Number(rule.rate)) / 100);
+};
+
+export const creditScoreOf = (customer: string) => active(creditScoreStore).find((s) => s.customer === customer);
 
 export interface Sale {
     id: number;
@@ -119,6 +243,13 @@ export interface Sale {
     dueDate: string;
     customer: string;
     warehouse: string;
+    salesRep?: string;
+    channel?: string;
+    discountType?: string;
+    redeemPoints?: number;
+    term?: string;
+    billingAddress?: string;
+    shippingAddress?: string;
     taxRate: number;
     lines: Line[];
     draft?: boolean;
@@ -130,9 +261,11 @@ export const sales: Sale[] = [
         number: 'INV-0006',
         date: '2026-12-07',
         dueDate: '2027-01-06',
+        term: 'Net 30',
         customer: 'PT Nusantara Retail',
         warehouse: 'Gudang Utama',
         taxRate: 11,
+        discountType: 'Potongan Langsung',
         lines: [{ sku: skus[0], qty: 120, discount: 5 }],
         draft: true,
     },
@@ -141,8 +274,12 @@ export const sales: Sale[] = [
         number: 'INV-0005',
         date: '2026-12-06',
         dueDate: '2026-12-20',
+        term: 'Net 14',
+        billingAddress: 'Kantor',
+        shippingAddress: 'Gudang',
         customer: 'Toko Maju Jaya',
         warehouse: 'Gudang Utama',
+        salesRep: 'Andi Pratama',
         taxRate: 11,
         lines: [
             { sku: skus[0], qty: 20, discount: 5 },
@@ -154,8 +291,11 @@ export const sales: Sale[] = [
         number: 'INV-0004',
         date: '2026-12-05',
         dueDate: '2026-12-05',
+        term: 'Tunai',
         customer: 'Budi Santoso',
         warehouse: 'Gudang Cabang',
+        salesRep: 'Rina Wulandari',
+        channel: 'Toko Utama',
         taxRate: 11,
         lines: [{ sku: skus[0], qty: 2, discount: 0 }],
     },
@@ -164,8 +304,12 @@ export const sales: Sale[] = [
         number: 'INV-0003',
         date: '2026-11-01',
         dueDate: '2026-12-01',
+        term: 'Net 30',
+        billingAddress: 'Pusat',
         customer: 'CV Sumber Rejeki',
         warehouse: 'Gudang Utama',
+        salesRep: 'Dedi Kurniawan',
+        channel: 'Penjualan Grosir',
         taxRate: 11,
         lines: [{ sku: skus[1], qty: 400, discount: 10 }],
     },
@@ -174,6 +318,7 @@ export const sales: Sale[] = [
         number: 'INV-0002',
         date: '2026-11-20',
         dueDate: '2026-12-20',
+        term: 'Net 30',
         customer: 'PT Nusantara Retail',
         warehouse: 'Gudang Utama',
         taxRate: 11,
@@ -183,7 +328,7 @@ export const sales: Sale[] = [
 
 export const saleById = (id: number) => sales.find((s) => s.id === id) ?? sales[0];
 export const saleByNumber = (number: string) => sales.find((s) => s.number === number) ?? sales[0];
-export const totalOf = (sale: Sale) => totals(sale.lines, sale.customer, sale.taxRate).total;
+export const totalOf = (sale: Sale) => totals(sale.lines, sale, sale.taxRate).total;
 
 export interface Payment {
     id: number;
@@ -257,7 +402,45 @@ export const saleReturns: SaleReturn[] = [
     },
 ];
 
+// Harga bersih per unit yang benar-benar dibayar pelanggan: setelah aturan harga, diskon baris, dan diskon faktur.
+export const netUnitPrice = (sale: Sale, line: Line) => {
+    const { subtotal, discount } = totals(sale.lines, sale, 0);
+    return line.qty > 0 && subtotal > 0 ? (lineTotal(line, sale) / line.qty) * (1 - discount / subtotal) : 0;
+};
+
 export const refundOf = (ret: SaleReturn) => {
     const sale = saleByNumber(ret.sale);
-    return round(ret.qty * unitPrice(ret.sku, sale.customer) * (1 + sale.taxRate / 100));
+    const line = sale.lines.find((l) => l.sku === ret.sku);
+    return round(ret.qty * (line ? netUnitPrice(sale, line) : 0) * (1 + sale.taxRate / 100));
 };
+
+export const commissionOfSale = (sale: Sale) => (sale.draft ? 0 : commissionOf(sale.lines, sale, sale.salesRep));
+
+const daysBetween = (from: string, to: string) => Math.floor((Date.parse(to) - Date.parse(from)) / 86400000);
+
+// Segmen dihitung dari faktur selesai; pelanggan tanpa transaksi dianggap tidak aktif untuk "Tanpa transaksi".
+const inSegment = (segment: MasterRow, customer: string) => {
+    const mine = sales.filter((s) => !s.draft && s.customer === customer);
+    const threshold = Number(segment.threshold);
+    switch (segment.metric) {
+        case SEGMENT_METRICS[0]:
+            return mine.length >= threshold;
+        case SEGMENT_METRICS[1]:
+            return mine.reduce((sum, s) => sum + totalOf(s), 0) >= threshold;
+        case SEGMENT_METRICS[2]: {
+            const last = mine
+                .map((s) => s.date)
+                .sort()
+                .at(-1);
+            return !last || daysBetween(last, today) >= threshold;
+        }
+        default:
+            return false;
+    }
+};
+export const segmentsOf = (customer: string) =>
+    active(segmentStore)
+        .filter((segment) => inSegment(segment, customer))
+        .map((segment) => String(segment.name));
+export const segmentMembers = (segment: MasterRow) =>
+    customers.filter((c) => c.active && inSegment(segment, c.name)).length;

@@ -9,13 +9,28 @@ import Tabs from '@/components/Tabs';
 import { formatDecimal } from '@/lib/number';
 
 import AuthLayout from '../../layouts/AuthLayout';
-import { base, customers, groups, type Customer } from './data';
+import { activeNames, customerGroupStore, priceListStore, useMaster } from '../sales_master/store';
+import { segmentsOf } from '../sales/data';
+import { base, customers, type Customer } from './data';
 
 const columns: Column<Customer>[] = [
     { key: 'code', label: 'Kode' },
     { key: 'name', label: 'Nama' },
-    { key: 'group', label: 'Kelompok' },
-    { key: 'term', label: 'Tempo bayar' },
+    { key: 'group', label: 'Kelompok', filter: 'select' },
+    { key: 'term', label: 'Tempo bayar', filter: 'select' },
+    { key: 'loyalty', label: 'Loyalti', filter: 'select', hidden: true, render: (row) => row.loyalty || '—' },
+    {
+        key: 'points',
+        label: 'Poin',
+        hidden: true,
+        render: (row) => <span className="tabular-nums">{formatDecimal(row.points)}</span>,
+    },
+    {
+        key: 'segments',
+        label: 'Segmen',
+        value: (row) => segmentsOf(row.name).join(', '),
+        render: (row) => segmentsOf(row.name).join(', ') || '—',
+    },
     {
         key: 'creditLimit',
         label: 'Credit Limit',
@@ -72,6 +87,7 @@ const columns: Column<Customer>[] = [
 const tabs = ['Pelanggan', 'Kelompok Pelanggan'];
 
 export default function Index() {
+    const priceLists = useMaster(priceListStore);
     const [tab, setTab] = useState(tabs[0]);
 
     return (
@@ -113,15 +129,11 @@ export default function Index() {
                             name: 'priceList',
                             label: 'Price List',
                             type: 'select',
-                            options: ['Harga Eceran', 'Harga Reseller', 'Harga Grosir'],
+                            options: activeNames(priceLists),
                         },
                     ]}
-                    initialRows={groups.map((name, i) => ({
-                        id: i + 1,
-                        active: true,
-                        name,
-                        priceList: ['Harga Eceran', 'Harga Reseller', 'Harga Grosir', 'Harga Grosir'][i],
-                    }))}
+                    initialRows={customerGroupStore.get()}
+                    onChange={customerGroupStore.set}
                 />
             )}
         </div>

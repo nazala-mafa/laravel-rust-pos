@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import { customerNames } from './data';
+import { customerAddressStore } from './store';
 
 export default function CustomerAddresses() {
     return (
@@ -19,32 +20,8 @@ export default function CustomerAddresses() {
                     { name: 'kind', label: 'Jenis', type: 'select', options: ['Tagih', 'Kirim'] },
                     { name: 'address', label: 'Alamat' },
                 ]}
-                initialRows={[
-                    {
-                        id: 1,
-                        active: true,
-                        customer: 'Toko Maju Jaya',
-                        label: 'Kantor',
-                        kind: 'Tagih',
-                        address: 'Jl. Asia Afrika No. 88, Bandung',
-                    },
-                    {
-                        id: 2,
-                        active: true,
-                        customer: 'Toko Maju Jaya',
-                        label: 'Gudang',
-                        kind: 'Kirim',
-                        address: 'Jl. Soekarno-Hatta No. 10, Bandung',
-                    },
-                    {
-                        id: 3,
-                        active: true,
-                        customer: 'CV Sumber Rejeki',
-                        label: 'Pusat',
-                        kind: 'Tagih',
-                        address: 'Jl. Gatot Subroto Km 4, Tangerang',
-                    },
-                ]}
+                initialRows={customerAddressStore.get()}
+                onChange={customerAddressStore.set}
             />
         </div>
     );

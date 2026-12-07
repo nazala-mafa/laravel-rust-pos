@@ -4,13 +4,14 @@ import MasterCrud from '@/components/MasterCrud';
 import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
+import { discountTypeStore } from './store';
 
 export default function DiscountTypes() {
     return (
         <div className="w-full p-6">
             <PageHeader
                 title="Jenis Diskon"
-                description="Tentukan jenis diskon penjualan: persen, nominal, atau promo."
+                description="Diskon faktur: persen dari subtotal, atau potongan nominal/promo sekali per faktur."
             />
             <MasterCrud
                 noun="jenis diskon"
@@ -20,11 +21,8 @@ export default function DiscountTypes() {
                     { name: 'kind', label: 'Jenis', type: 'select', options: ['Persen', 'Nominal', 'Promo'] },
                     { name: 'value', label: 'Nilai', type: 'number' },
                 ]}
-                initialRows={[
-                    { id: 1, active: true, name: 'Diskon Member', kind: 'Persen', value: 5 },
-                    { id: 2, active: true, name: 'Potongan Langsung', kind: 'Nominal', value: 10000 },
-                    { id: 3, active: true, name: 'Promo Gratis Ongkir', kind: 'Promo', value: 15000 },
-                ]}
+                initialRows={discountTypeStore.get()}
+                onChange={discountTypeStore.set}
             />
         </div>
     );

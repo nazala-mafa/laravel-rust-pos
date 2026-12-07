@@ -10,6 +10,9 @@ interface Props {
   // Tombol di bawah daftar untuk menambah opsi baru tanpa meninggalkan form.
   createLabel?: string;
   onCreate?: () => void;
+  // Pilihan opsional: tombol x mengosongkan nilai (onChange("")); emptyLabel tampil saat kosong.
+  clearable?: boolean;
+  emptyLabel?: string;
 }
 
 // Pilihan dengan kotak cari (mirip select2): ketik untuk menyaring, panah/Enter untuk memilih, Esc untuk menutup.
@@ -21,6 +24,8 @@ export default function SearchableSelect({
   className = "min-w-56",
   createLabel,
   onCreate,
+  clearable = false,
+  emptyLabel = "Pilih…",
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -83,12 +88,27 @@ export default function SearchableSelect({
         }}
         className="control w-full justify-between"
       >
-        <span className="truncate">{value}</span>
+        <span className={`truncate ${value ? "" : "text-gray-400"}`}>
+          {value || emptyLabel}
+        </span>
         <Icon
           name="chevronDown"
-          className={`size-4 shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""} ${clearable && value ? "mr-5" : ""}`}
         />
       </button>
+      {clearable && value && (
+        <button
+          type="button"
+          aria-label="Kosongkan pilihan"
+          onClick={() => {
+            onChange("");
+            close();
+          }}
+          className="hover-tint absolute top-1/2 right-8 -translate-y-1/2 rounded p-0.5 text-gray-400"
+        >
+          <Icon name="x" className="size-3.5" />
+        </button>
+      )}
 
       {open && (
         <div className="absolute z-10 mt-1 flex w-full min-w-max flex-col gap-1 rounded-md border border-line bg-surface p-1 shadow-sm">

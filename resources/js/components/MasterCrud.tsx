@@ -11,11 +11,13 @@ import { formatDecimal } from '@/lib/number';
 export interface MasterField {
     name: string;
     label: string;
-    type?: 'text' | 'number' | 'select';
+    type?: 'text' | 'number' | 'select' | 'tel' | 'date';
     options?: string[];
     // Ditampilkan setelah angka di tabel, mis. "%" atau " hari".
     suffix?: string;
     optional?: boolean;
+    // Kolom turunan: tampil di tabel, tidak diisi di form.
+    compute?: (row: MasterRow) => string | number;
 }
 
 export type MasterRow = {
@@ -30,13 +32,19 @@ interface Props {
     fields: MasterField[];
     initialRows: MasterRow[];
     exportName: string;
+    // Dipanggil setiap baris berubah, mis. untuk menyimpan ke store bersama.
+    onChange?: (rows: MasterRow[]) => void;
 }
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // Pratinjau: data hanya disimpan di state halaman, belum ke server. Data terpakai dinonaktifkan, bukan dihapus.
-export default function MasterCrud({ noun, fields, initialRows, exportName }: Props) {
-    const [rows, setRows] = useState(initialRows);
+export default function MasterCrud({ noun, fields, initialRows, exportName, onChange }: Props) {
+    const [rows, setRows_] = useState(initialRows);
+    const setRows = (next: MasterRow[]) => {
+        setRows_(next);
+        onChange?.(next);
+    };
     const [editing, setEditing] = useState<MasterRow | 'new' | null>(null);
     const [deactivating, setDeactivating] = useState<MasterRow | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -52,7 +60,7 @@ export default function MasterCrud({ noun, fields, initialRows, exportName }: Pr
         const values: Record<string, string | number> = {};
         const found: Record<string, string> = {};
 
-        for (const field of fields) {
+        for (const field of fields.filter((f) => !f.compute)) {
             const raw = String(data.get(field.name) ?? '').trim();
             if (!raw && !field.optional) found[field.name] = `${field.label} wajib diisi.`;
             values[field.name] = field.type === 'number' ? Number(raw || 0) : raw;
@@ -80,17 +88,20 @@ export default function MasterCrud({ noun, fields, initialRows, exportName }: Pr
         ...fields.map<Column<MasterRow>>((field) => ({
             key: field.name,
             label: field.label,
+            value: field.compute,
             render:
                 field.type === 'number'
                     ? (row) => (
                           <span className="tabular-nums">
-                              {formatDecimal(row[field.name] as number)}
+                              {formatDecimal((field.compute ? field.compute(row) : row[field.name]) as number)}
                               {field.suffix}
                           </span>
                       )
                     : field.suffix
-                      ? (row) => `${row[field.name]}${field.suffix}`
-                      : undefined,
+                      ? (row) => `${field.compute ? field.compute(row) : row[field.name]}${field.suffix}`
+                      : field.compute
+                        ? (row) => field.compute?.(row)
+                        : undefined,
         })),
         {
             key: 'active',
@@ -155,34 +166,40 @@ export default function MasterCrud({ noun, fields, initialRows, exportName }: Pr
                 onClose={close}
             >
                 <form onSubmit={submit} className="flex flex-col gap-4">
-                    {fields.map((field, index) =>
-                        field.type === 'select' ? (
-                            <label key={field.name} className="flex flex-col gap-1">
-                                {field.label}
-                                <select
+                    {fields
+                        .filter((f) => !f.compute)
+                        .map((field, index) =>
+                            field.type === 'select' ? (
+                                <label key={field.name} className="flex flex-col gap-1">
+                                    {field.label}
+                                    <select
+                                        name={field.name}
+                                        defaultValue={
+                                            editing && editing !== 'new'
+                                                ? String(editing[field.name])
+                                                : field.options?.[0]
+                                        }
+                                        className="rounded border px-3 py-2"
+                                    >
+                                        {field.options?.map((option) => (
+                                            <option key={option}>{option}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                            ) : (
+                                <Field
+                                    key={field.name}
                                     name={field.name}
+                                    label={field.label}
+                                    type={field.type}
+                                    autoFocus={index === 0}
                                     defaultValue={
-                                        editing && editing !== 'new' ? String(editing[field.name]) : field.options?.[0]
+                                        editing && editing !== 'new' ? String(editing[field.name]) : undefined
                                     }
-                                    className="rounded border px-3 py-2"
-                                >
-                                    {field.options?.map((option) => (
-                                        <option key={option}>{option}</option>
-                                    ))}
-                                </select>
-                            </label>
-                        ) : (
-                            <Field
-                                key={field.name}
-                                name={field.name}
-                                label={field.label}
-                                type={field.type}
-                                autoFocus={index === 0}
-                                defaultValue={editing && editing !== 'new' ? String(editing[field.name]) : undefined}
-                                error={errors[field.name]}
-                            />
-                        ),
-                    )}
+                                    error={errors[field.name]}
+                                />
+                            ),
+                        )}
                     <div className="flex justify-between gap-2">
                         <button type="button" onClick={close} className="control">
                             Batal

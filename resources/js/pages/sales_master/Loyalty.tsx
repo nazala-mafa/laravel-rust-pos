@@ -4,6 +4,7 @@ import MasterCrud from '@/components/MasterCrud';
 import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
+import { loyaltyStore } from './store';
 
 export default function Loyalty() {
     return (
@@ -17,10 +18,8 @@ export default function Loyalty() {
                     { name: 'spend', label: 'Belanja per 1 poin', type: 'number' },
                     { name: 'redeem', label: 'Nilai tukar 1 poin', type: 'number' },
                 ]}
-                initialRows={[
-                    { id: 1, active: true, name: 'Poin Reguler', spend: 10000, redeem: 500 },
-                    { id: 2, active: true, name: 'Poin Member Gold', spend: 5000, redeem: 750 },
-                ]}
+                initialRows={loyaltyStore.get()}
+                onChange={loyaltyStore.set}
             />
         </div>
     );

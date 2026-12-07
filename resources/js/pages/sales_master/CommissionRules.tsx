@@ -4,9 +4,10 @@ import MasterCrud from '@/components/MasterCrud';
 import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
-import { salesReps } from './data';
+import { activeNames, commissionRuleStore, salesRepStore, useMaster } from './store';
 
 export default function CommissionRules() {
+    const salesReps = activeNames(useMaster(salesRepStore));
     return (
         <div className="w-full p-6">
             <PageHeader
@@ -22,11 +23,8 @@ export default function CommissionRules() {
                     { name: 'basis', label: 'Dasar', type: 'select', options: ['Omzet', 'Laba kotor'] },
                     { name: 'rate', label: 'Tarif', type: 'number', suffix: '%' },
                 ]}
-                initialRows={[
-                    { id: 1, active: true, name: 'Komisi Andi', rep: 'Andi Pratama', basis: 'Omzet', rate: 2 },
-                    { id: 2, active: true, name: 'Komisi Rina', rep: 'Rina Wulandari', basis: 'Laba kotor', rate: 10 },
-                    { id: 3, active: true, name: 'Komisi Dedi', rep: 'Dedi Kurniawan', basis: 'Omzet', rate: 1.5 },
-                ]}
+                initialRows={commissionRuleStore.get()}
+                onChange={commissionRuleStore.set}
             />
         </div>
     );

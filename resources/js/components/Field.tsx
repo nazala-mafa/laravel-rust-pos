@@ -1,5 +1,6 @@
 import NumberInput from '@/components/NumberInput';
 import PasswordInput from '@/components/PasswordInput';
+import PhoneInput from '@/components/PhoneInput';
 
 interface Props extends React.ComponentProps<'input'> {
     name: string;
@@ -17,6 +18,8 @@ export default function Field({ label, error, type, onValueChange, ...props }: P
                 <PasswordInput {...props} />
             ) : type === 'number' ? (
                 <NumberInput {...props} onValueChange={onValueChange} />
+            ) : type === 'tel' ? (
+                <PhoneInput {...props} onValueChange={onValueChange} />
             ) : (
                 <input {...props} type={type} className="rounded border px-3 py-2" />
             )}

@@ -6,9 +6,19 @@ import Field from '@/components/Field';
 import FormActions from '@/components/FormActions';
 import FormLayout from '@/components/FormLayout';
 import FormPanel from '@/components/FormPanel';
-import SearchableSelect from '@/components/SearchableSelect';
+import QuickSelect from '@/components/QuickSelect';
+import { formatDecimal } from '@/lib/number';
 
-import { base, groups, terms, type Customer } from './data';
+import {
+    activeNames,
+    addRow,
+    customerGroupStore,
+    loyaltyStore,
+    priceListStore,
+    termStore,
+    useMaster,
+} from '../sales_master/store';
+import { base, type Customer } from './data';
 
 interface Props {
     customer?: Customer;
@@ -18,7 +28,11 @@ interface Props {
 
 // Pratinjau: belum mengirim ke server, hanya menampilkan toast lalu kembali ke daftar.
 export default function Form({ customer, success, submit }: Props) {
+    const groups = activeNames(useMaster(customerGroupStore));
+    const terms = activeNames(useMaster(termStore));
     const [group, setGroup] = useState(customer?.group ?? groups[0]);
+    const programs = activeNames(useMaster(loyaltyStore));
+    const [loyalty, setLoyalty] = useState(customer?.loyalty ?? '');
     const [term, setTerm] = useState(customer?.term ?? terms[0]);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -43,9 +57,20 @@ export default function Form({ customer, success, submit }: Props) {
                         <Field name="name" label="Nama" defaultValue={customer?.name} error={errors.name} autoFocus />
                         <div className="flex flex-col gap-1">
                             Kelompok pelanggan
-                            <SearchableSelect options={groups} value={group} onChange={setGroup} className="w-full" />
+                            <QuickSelect
+                                options={groups}
+                                value={group}
+                                onChange={setGroup}
+                                noun="kelompok pelanggan"
+                                onCreate={({ name }) =>
+                                    addRow(customerGroupStore, {
+                                        name,
+                                        priceList: activeNames(priceListStore.get())[0],
+                                    })
+                                }
+                            />
                         </div>
-                        <Field name="phone" label="Telepon" defaultValue={customer?.phone} />
+                        <Field name="phone" type="tel" label="Telepon" defaultValue={customer?.phone} />
                         <Field name="email" label="Email" type="email" defaultValue={customer?.email} />
                         <label className="flex flex-col gap-1">
                             Alamat
@@ -63,7 +88,17 @@ export default function Form({ customer, success, submit }: Props) {
                         <FormPanel title="Kredit">
                             <div className="flex flex-col gap-1">
                                 Tempo bayar bawaan
-                                <SearchableSelect options={terms} value={term} onChange={setTerm} className="w-full" />
+                                <QuickSelect
+                                    options={terms}
+                                    value={term}
+                                    onChange={setTerm}
+                                    noun="tempo bayar"
+                                    fields={[
+                                        { name: 'name', label: 'Nama' },
+                                        { name: 'days', label: 'Jatuh tempo (hari)', type: 'number' },
+                                    ]}
+                                    onCreate={({ name, days }) => addRow(termStore, { name, days: Number(days) })}
+                                />
                             </div>
                             <Field
                                 name="credit_limit"
@@ -75,6 +110,30 @@ export default function Form({ customer, success, submit }: Props) {
                             <p className="text-sm text-gray-500">
                                 Diisi 0 bila tanpa batas kredit. Penjualan kredit melewati batas ini akan diperingatkan.
                             </p>
+                        </FormPanel>
+                        <FormPanel title="Loyalti">
+                            <div className="flex flex-col gap-1">
+                                Program loyalti
+                                <QuickSelect
+                                    options={programs}
+                                    value={loyalty}
+                                    onChange={setLoyalty}
+                                    noun="program loyalti"
+                                    clearable
+                                    emptyLabel="Tidak ikut program"
+                                    fields={[
+                                        { name: 'name', label: 'Nama program' },
+                                        { name: 'spend', label: 'Belanja per 1 poin', type: 'number' },
+                                        { name: 'redeem', label: 'Nilai tukar 1 poin', type: 'number' },
+                                    ]}
+                                    onCreate={({ name, spend, redeem }) =>
+                                        addRow(loyaltyStore, { name, spend: Number(spend), redeem: Number(redeem) })
+                                    }
+                                />
+                            </div>
+                            {customer && (
+                                <p className="text-sm text-gray-500">Saldo {formatDecimal(customer.points)} poin.</p>
+                            )}
                         </FormPanel>
                         {customer && (
                             <FormPanel title="Kode">

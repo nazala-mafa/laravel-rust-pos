@@ -3,6 +3,8 @@ import { Link, router } from '@inertiajs/react';
 import { useMemo, useState, type ReactNode } from 'react';
 
 import Icon from '@/components/Icon';
+import DateRangePicker from '@/components/DateRangePicker';
+import SearchableSelect from '@/components/SearchableSelect';
 import Dropdown, { DropdownCheckbox, DropdownItem } from '@/components/Dropdown';
 
 export interface Column<T> {
@@ -15,6 +17,8 @@ export interface Column<T> {
     // Kolom tidak ikut pencarian/pengurutan dan tidak bisa disembunyikan (mis. aksi).
     fixed?: boolean;
     hidden?: boolean;
+    // Filter di atas tabel: 'select' menyaring nilai kolom persis sama, 'date' menyaring rentang tanggal (YYYY-MM-DD).
+    filter?: 'select' | 'date';
 }
 
 export interface Paginator<T> {
@@ -46,6 +50,7 @@ export default function DataTable<T>({
 }: Props<T>) {
     const rows = paginator.data;
     const [search, setSearch] = useState('');
+    const [filters, setFilters] = useState<Record<string, string>>({});
     const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null);
     const [hidden, setHidden] = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.key)));
 
@@ -56,7 +61,18 @@ export default function DataTable<T>({
 
     const shown = useMemo(() => {
         const needle = search.trim().toLowerCase();
-        let result = rows;
+        let result = rows.filter((row) =>
+            columns.every((c) => {
+                if (c.filter === 'date') {
+                    const day = String(valueOf(c, row) ?? '');
+                    const from = filters[`${c.key}:from`];
+                    const to = filters[`${c.key}:to`];
+                    return (!from || day >= from) && (!to || day <= to);
+                }
+                const picked = filters[c.key];
+                return !picked || String(valueOf(c, row) ?? '') === picked;
+            }),
+        );
 
         if (needle) {
             result = result.filter((row) =>
@@ -83,7 +99,16 @@ export default function DataTable<T>({
         }
 
         return result;
-    }, [rows, columns, search, sort]);
+    }, [rows, columns, search, sort, filters]);
+
+    const filterable = columns.filter((c) => c.filter);
+    const filtering = Object.values(filters).some(Boolean);
+    const setFilter = (key: string, value: string) => setFilters((current) => ({ ...current, [key]: value }));
+    const allLabel = (c: Column<T>) => `Semua ${c.label.toLowerCase()}`;
+    const optionsOf = (c: Column<T>) =>
+        [...new Set(rows.map((row) => String(valueOf(c, row) ?? '')).filter(Boolean))].sort((a, b) =>
+            a.localeCompare(b),
+        );
 
     // Export mengikuti hasil filter, urutan, dan kolom yang sedang tampil.
     const exportable = visible.filter((c) => !c.fixed);
@@ -197,6 +222,45 @@ export default function DataTable<T>({
                     </Dropdown>
                 </div>
             </div>
+
+            {filterable.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-end gap-3 text-sm">
+                    {filterable.map((c) =>
+                        c.filter === 'date' ? (
+                            <div key={c.key} className="flex flex-col gap-1">
+                                {c.label}
+                                <DateRangePicker
+                                    clearable
+                                    placeholder="Semua tanggal"
+                                    value={{ from: filters[`${c.key}:from`] ?? '', to: filters[`${c.key}:to`] ?? '' }}
+                                    onChange={(range) =>
+                                        setFilters((current) => ({
+                                            ...current,
+                                            [`${c.key}:from`]: range.from,
+                                            [`${c.key}:to`]: range.to,
+                                        }))
+                                    }
+                                />
+                            </div>
+                        ) : (
+                            <div key={c.key} className="flex flex-col gap-1">
+                                {c.label}
+                                <SearchableSelect
+                                    options={[allLabel(c), ...optionsOf(c)]}
+                                    value={filters[c.key] || allLabel(c)}
+                                    onChange={(value) => setFilter(c.key, value === allLabel(c) ? '' : value)}
+                                    className="w-44"
+                                />
+                            </div>
+                        ),
+                    )}
+                    {filtering && (
+                        <button type="button" onClick={() => setFilters({})} className="hover-tint rounded px-2 py-2">
+                            Reset filter
+                        </button>
+                    )}
+                </div>
+            )}
 
             <div className="overflow-x-auto rounded-md border bg-surface">
                 <table className="w-full text-left text-sm">

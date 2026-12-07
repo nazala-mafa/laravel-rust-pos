@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 
 import AuthLayout from '../../layouts/AuthLayout';
 import { customerNames } from './data';
+import { creditScoreStore } from './store';
 
 export default function CreditScores() {
     return (
@@ -18,11 +19,8 @@ export default function CreditScores() {
                     { name: 'score', label: 'Skor', type: 'number' },
                     { name: 'risk', label: 'Risiko', type: 'select', options: ['Rendah', 'Sedang', 'Tinggi'] },
                 ]}
-                initialRows={[
-                    { id: 1, active: true, customer: 'Toko Maju Jaya', score: 82, risk: 'Rendah' },
-                    { id: 2, active: true, customer: 'CV Sumber Rejeki', score: 48, risk: 'Tinggi' },
-                    { id: 3, active: true, customer: 'PT Nusantara Retail', score: 71, risk: 'Sedang' },
-                ]}
+                initialRows={creditScoreStore.get()}
+                onChange={creditScoreStore.set}
             />
         </div>
     );

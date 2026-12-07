@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
 import Modal from '@/components/Modal';
+import PhoneInput from '@/components/PhoneInput';
 
 export interface QuickField {
     name: string;
     label: string;
-    type?: 'text' | 'number';
+    type?: 'text' | 'number' | 'tel';
     required?: boolean;
 }
 
@@ -52,13 +53,20 @@ export default function QuickAddModal({ open, title, fields, onSave, onClose }: 
                 {fields.map((field, i) => (
                     <label key={field.name} className="flex flex-col gap-1 text-sm">
                         {field.label}
-                        <input
-                            autoFocus={i === 0}
-                            type={field.type ?? 'text'}
-                            value={values[field.name] ?? ''}
-                            onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}
-                            className="rounded border px-3 py-2"
-                        />
+                        {field.type === 'tel' ? (
+                            <PhoneInput
+                                autoFocus={i === 0}
+                                onValueChange={(value) => setValues({ ...values, [field.name]: value })}
+                            />
+                        ) : (
+                            <input
+                                autoFocus={i === 0}
+                                type={field.type ?? 'text'}
+                                value={values[field.name] ?? ''}
+                                onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}
+                                className="rounded border px-3 py-2"
+                            />
+                        )}
                     </label>
                 ))}
                 {error && <span className="text-sm text-red-600">{error}</span>}

@@ -14,14 +14,14 @@ import { refundOf, returnReasons, saleByNumber, saleReturns as seedReturns, type
 
 export const base = '/app/penjualan/retur-penjualan';
 
-const restocks = (row: SaleReturn) => returnReasons.find((r) => r.name === row.reason)?.restock ?? true;
+const restocks = (row: SaleReturn) => returnReasons().find((r) => r.name === row.reason)?.restock ?? true;
 
 const columns = (onDelete: (ret: SaleReturn) => void): Column<SaleReturn>[] => [
     { key: 'number', label: 'Nomor' },
-    { key: 'date', label: 'Tanggal' },
+    { key: 'date', label: 'Tanggal', filter: 'date' },
     { key: 'sale', label: 'Faktur' },
-    { key: 'customer', label: 'Pelanggan', value: (row) => saleByNumber(row.sale).customer },
-    { key: 'reason', label: 'Alasan' },
+    { key: 'customer', label: 'Pelanggan', filter: 'select', value: (row) => saleByNumber(row.sale).customer },
+    { key: 'reason', label: 'Alasan', filter: 'select' },
     { key: 'sku', label: 'SKU' },
     { key: 'qty', label: 'Jumlah', render: (row) => <span className="tabular-nums">{formatDecimal(row.qty)}</span> },
     {
