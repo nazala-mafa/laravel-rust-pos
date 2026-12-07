@@ -37,7 +37,7 @@ export default function Login() {
                             Remember me
                         </label>
 
-                        <button type="submit" disabled={processing} className="rounded bg-black px-3 py-2 text-white">
+                        <button type="submit" disabled={processing} className="btn-primary">
                             Log in
                         </button>
                     </>

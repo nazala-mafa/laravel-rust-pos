@@ -61,7 +61,7 @@ export default function Form({ action, method, product, categories, submit }: Pr
                         ))}
                         {errors.category_ids && <span className="text-sm text-red-600">{errors.category_ids}</span>}
                     </fieldset>
-                    <button type="submit" disabled={processing} className="rounded bg-black px-3 py-2 text-white">
+                    <button type="submit" disabled={processing} className="btn-primary">
                         {submit}
                     </button>
                 </>

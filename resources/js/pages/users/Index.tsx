@@ -51,7 +51,7 @@ export default function Index({ users }: Props) {
         <div className="w-full p-6">
             <div className="mb-4 flex items-center justify-between">
                 <h1 className="text-2xl font-semibold">Pengguna</h1>
-                <Link href="/users/create" className="rounded bg-black px-3 py-2 text-white">
+                <Link href="/users/create" className="btn-primary">
                     Pengguna baru
                 </Link>
             </div>

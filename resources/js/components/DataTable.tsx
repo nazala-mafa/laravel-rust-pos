@@ -3,7 +3,6 @@ import { Link, router } from '@inertiajs/react';
 import { useMemo, useState, type ReactNode } from 'react';
 
 import Dropdown, { DropdownCheckbox, DropdownItem } from '@/components/Dropdown';
-import Select from '@/components/Select';
 
 export interface Column<T> {
     key: string;
@@ -118,7 +117,7 @@ export default function DataTable<T>({
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={searchPlaceholder}
-                    className="w-full max-w-xs rounded-md border bg-white px-3 py-2 text-sm"
+                    className="w-full max-w-xs rounded-md border bg-surface px-3 py-2 text-sm"
                 />
 
                 <div className="flex gap-2">
@@ -160,7 +159,7 @@ export default function DataTable<T>({
                 </div>
             </div>
 
-            <div className="overflow-x-auto rounded-md border bg-white">
+            <div className="overflow-x-auto rounded-md border bg-surface">
                 <table className="w-full text-left text-sm">
                     <thead className="border-b bg-gray-50">
                         <tr>
@@ -214,18 +213,24 @@ export default function DataTable<T>({
                 <div className="flex items-center gap-3">
                     <label className="flex items-center gap-2">
                         Tampilkan
-                        <Select
-                            value={paginator.per_page}
-                            onChange={(event) => changePerPage(Number(event.target.value))}
-                        >
-                            {[...new Set([...PER_PAGE_OPTIONS, paginator.per_page])]
-                                .sort((a, b) => a - b)
-                                .map((option) => (
-                                    <option key={option} value={option}>
-                                        {option}
-                                    </option>
-                                ))}
-                        </Select>
+                        <Dropdown label={paginator.per_page} align="left" up width="w-24">
+                            {(close) =>
+                                [...new Set([...PER_PAGE_OPTIONS, paginator.per_page])]
+                                    .sort((a, b) => a - b)
+                                    .map((option) => (
+                                        <DropdownItem
+                                            key={option}
+                                            selected={option === paginator.per_page}
+                                            onClick={() => {
+                                                close();
+                                                changePerPage(option);
+                                            }}
+                                        >
+                                            {option}
+                                        </DropdownItem>
+                                    ))
+                            }
+                        </Dropdown>
                         data
                     </label>
                     <p>

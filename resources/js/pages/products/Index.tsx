@@ -60,7 +60,7 @@ export default function Index({ products }: Props) {
         <div className="w-full p-6">
             <div className="mb-4 flex items-center justify-between">
                 <h1 className="text-2xl font-semibold">Produk</h1>
-                <Link href="/products/create" className="rounded bg-black px-3 py-2 text-white">
+                <Link href="/products/create" className="btn-primary">
                     Produk baru
                 </Link>
             </div>

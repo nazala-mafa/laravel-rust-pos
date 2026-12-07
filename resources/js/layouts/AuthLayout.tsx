@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 import Toaster from '@/components/Toaster';
 
 type SharedProps = {
@@ -31,7 +32,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900">
-            <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b bg-white px-4">
+            <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b bg-surface px-4">
                 <nav className="flex items-center gap-1">
                     {modules.map((module) => (
                         <Link
@@ -51,6 +52,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                 </Link>
 
                 <div className="flex items-center justify-end gap-3">
+                    <ThemeToggle />
                     <span className="hidden text-sm text-gray-600 sm:inline">{user.name}</span>
                     <Link
                         href="/logout"
@@ -71,7 +73,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
 
             <div className="flex flex-1">
                 {!collapsed && (
-                    <aside className="w-60 shrink-0 overflow-y-auto border-r bg-white p-3">
+                    <aside className="w-60 shrink-0 overflow-y-auto border-r bg-surface p-3">
                         {current.groups.map((group) => (
                             <div key={group.title} className="mb-4">
                                 <p className="px-3 py-1 text-xs font-medium text-gray-400">{group.title}</p>
@@ -94,7 +96,7 @@ export default function AuthLayout({ children, width = '2xl' }: { children: Reac
                 )}
 
                 <div className="min-w-0 flex-1">
-                    <div className="flex h-12 items-center gap-3 border-b bg-white px-4">
+                    <div className="flex h-12 items-center gap-3 border-b bg-surface px-4">
                         <button
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}

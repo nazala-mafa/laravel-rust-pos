@@ -2,7 +2,11 @@ import { router } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { Toaster as Sonner, toast } from 'sonner';
 
+import { useTheme } from '@/lib/theme';
+
 export default function Toaster() {
+    const { theme } = useTheme();
+
     useEffect(
         () =>
             router.on('navigate', (event) => {
@@ -14,5 +18,5 @@ export default function Toaster() {
         [],
     );
 
-    return <Sonner richColors position="top-right" />;
+    return <Sonner richColors theme={theme} position="top-right" />;
 }

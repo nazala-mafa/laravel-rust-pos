@@ -22,6 +22,7 @@ pub fn routes(route: &mut Router) {
         resource!(products);
 
         route.get("/app/dashboard", pages::dashboard);
+        route.get("/app/desain-sistem", pages::design_system);
         route.get("/app/{module}/{menu}", pages::show);
     });
 

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../js';
 
 @source not '../../src';
@@ -11,6 +13,58 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    /* Garis halus: pemisah dan bingkai. Tailwind v4 secara bawaan memakai currentColor (terlalu kontras). */
+    --color-line: #eceff1;
+    /* Permukaan kartu/menu/input; berubah di mode gelap. */
+    --color-surface: #ffffff;
+}
+
+/* Mode gelap: palet netral dan teal dibalik di sini, jadi kelas yang sudah ada ikut berubah. */
+.dark {
+    color-scheme: dark;
+
+    --color-surface: #14201f;
+    --color-line: #243735;
+    --color-gray-50: #0b1514;
+    --color-gray-100: #14201f;
+    --color-gray-200: #1c2c2a;
+    --color-gray-300: #2a3e3b;
+    --color-gray-400: #5b6b69;
+    --color-gray-500: #9db0ad;
+    --color-gray-600: #b7c7c4;
+    --color-gray-700: #cfdcd9;
+    --color-gray-800: #e0eae8;
+    --color-gray-900: #e6f0ee;
+    --color-teal-50: #0f2e2b;
+    --color-teal-100: #134e4a;
+    --color-teal-800: #5eead4;
+    --color-red-50: #3b1618;
+    --color-red-600: #f87171;
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::file-selector-button {
+        border-color: var(--color-line);
+    }
+
+    input,
+    select,
+    textarea {
+        background-color: var(--color-surface);
+    }
+
+    /* Fokus input: cincin teal tipis, bukan outline hitam bawaan browser. */
+    input:not([type='checkbox'], [type='radio']):focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--color-teal-600);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-teal-600) 18%, transparent);
+    }
 }
 
 /* Standar hover: elemen interaktif berubah ke teal (warna merek, sama dengan menu aktif). */
@@ -37,8 +91,8 @@
     align-items: center;
     gap: calc(var(--spacing) * 1.5);
     border-radius: var(--radius-md);
-    border: 1px solid var(--color-gray-200);
-    background-color: white;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
     padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     font-size: var(--text-sm);
     cursor: pointer;
@@ -51,7 +105,26 @@
     }
 
     &:focus-visible {
-        outline: 2px solid var(--color-teal-600);
-        outline-offset: 1px;
+        outline: none;
+        border-color: var(--color-teal-600);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-teal-600) 18%, transparent);
+    }
+}
+
+/* Tombol aksi utama (warna merek, tidak berubah di mode gelap). */
+@utility btn-primary {
+    border-radius: var(--radius-sm);
+    background-color: #0f766e;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    color: white;
+    transition-property: background-color;
+    transition-duration: 120ms;
+
+    &:hover:not(:disabled) {
+        background-color: #115e59;
+    }
+
+    &:disabled {
+        opacity: 0.6;
     }
 }

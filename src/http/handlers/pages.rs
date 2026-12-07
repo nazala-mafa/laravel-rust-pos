@@ -7,3 +7,7 @@ pub async fn dashboard() -> Page {
 pub async fn show() -> Page {
     inertia::render("Page", props! {})
 }
+
+pub async fn design_system() -> Page {
+    inertia::render("DesignSystem", props! {})
+}

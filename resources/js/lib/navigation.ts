@@ -28,6 +28,13 @@ export const modules: Module[] = [
                         description: 'Ringkasan penjualan, piutang, stok menipis, dan peristiwa posting gagal.',
                         features: ['Ringkasan penjualan', 'Piutang', 'Stok menipis', 'Posting gagal'],
                     },
+                    {
+                        label: 'Desain Sistem',
+                        href: '/app/desain-sistem',
+                        description: 'Pratinjau seluruh desain sistem UI/UX aplikasi.',
+                        features: ['Warna', 'Tipografi', 'Komponen', 'Interaksi'],
+                        built: true,
+                    },
                 ],
             },
         ],

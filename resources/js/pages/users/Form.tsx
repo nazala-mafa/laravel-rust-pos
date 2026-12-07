@@ -25,7 +25,7 @@ export default function Form({ action, method, user, submit }: Props) {
                     <Field name="email" label="Email" type="email" defaultValue={user?.email} error={errors.email} />
                     <Field name="password" label="Password" type="password" error={errors.password} />
                     <Field name="password_confirmation" label="Confirm password" type="password" />
-                    <button type="submit" disabled={processing} className="rounded bg-black px-3 py-2 text-white">
+                    <button type="submit" disabled={processing} className="btn-primary">
                         {submit}
                     </button>
                 </>
