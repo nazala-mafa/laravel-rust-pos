@@ -165,14 +165,7 @@ export const modules: Module[] = [
                         label: 'Saldo Stok',
                         href: app('persediaan', 'saldo-stok'),
                         description: 'Saldo per SKU dan gudang.',
-                        features: ['Penanda stok menipis', 'Penanda sedang dihitung ulang'],
-                        built: true,
-                    },
-                    {
-                        label: 'Kartu Stok',
-                        href: app('persediaan', 'kartu-stok'),
-                        description: 'Riwayat pergerakan stok per SKU.',
-                        features: ['Filter SKU', 'Filter tanggal'],
+                        features: ['Penanda stok menipis', 'Penanda sedang dihitung ulang', 'Detail pergerakan stok'],
                         built: true,
                     },
                     {

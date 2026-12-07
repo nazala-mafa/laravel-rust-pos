@@ -1,8 +1,9 @@
 import DataTable, { type Column } from "@/components/DataTable";
 import DateRangePicker, { type DateRange } from "@/components/DateRangePicker";
 import PageHeader from "@/components/PageHeader";
-import SearchableSelect from "@/components/SearchableSelect";
+import Icon from "@/components/Icon";
 import { formatDecimal } from "@/lib/number";
+import { Link } from "@inertiajs/react";
 import { useState, type ReactNode } from "react";
 
 import AuthLayout from "../../layouts/AuthLayout";
@@ -13,6 +14,7 @@ type Kind = "Masuk" | "Keluar" | "Penyesuaian";
 interface Movement {
   id: number;
   date: string;
+  time: string;
   reference: string;
   kind: Kind;
   note: string;
@@ -20,10 +22,11 @@ interface Movement {
   balance: number;
 }
 
-const movements: Movement[] = [
+const movementsAsc: Movement[] = [
   {
     id: 1,
     date: "2026-12-01",
+    time: "08:00",
     reference: "SALDO-AWAL",
     kind: "Penyesuaian",
     note: "Saldo awal periode",
@@ -33,6 +36,7 @@ const movements: Movement[] = [
   {
     id: 2,
     date: "2026-12-02",
+    time: "10:15",
     reference: "PO-0012",
     kind: "Masuk",
     note: "Pembelian dari PT Sandang Jaya",
@@ -42,6 +46,7 @@ const movements: Movement[] = [
   {
     id: 3,
     date: "2026-12-03",
+    time: "13:40",
     reference: "SO-0087",
     kind: "Keluar",
     note: "Penjualan ke Toko Maju",
@@ -51,6 +56,7 @@ const movements: Movement[] = [
   {
     id: 4,
     date: "2026-12-04",
+    time: "15:05",
     reference: "SO-0091",
     kind: "Keluar",
     note: "Penjualan ke Budi",
@@ -60,6 +66,7 @@ const movements: Movement[] = [
   {
     id: 5,
     date: "2026-12-05",
+    time: "16:30",
     reference: "ADJ-0003",
     kind: "Penyesuaian",
     note: "Koreksi barang rusak",
@@ -68,12 +75,15 @@ const movements: Movement[] = [
   },
 ];
 
-const skus = [
-  "KPS-001-M · Kaos Polos M",
-  "JNS-014-32 · Celana Jeans 32",
-  "TAS-203 · Tas Ransel",
-];
-const warehouses = ["Semua gudang", "Gudang Utama", "Gudang Cabang"];
+// SKU dan gudang datang dari baris Saldo Stok yang dipilih.
+const sku = "KPS-001-M · Kaos Polos M";
+const warehouse = "Gudang Utama";
+
+// Default urutan: tanggal, waktu, lalu id, terbaru di atas.
+const movements = [...movementsAsc].sort(
+  (a, b) =>
+    b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id - a.id,
+);
 
 const kindStyle: Record<Kind, string> = {
   Masuk: "bg-teal-50 text-teal-800",
@@ -81,9 +91,7 @@ const kindStyle: Record<Kind, string> = {
   Penyesuaian: "bg-gray-100 text-gray-700",
 };
 
-export default function StockCard() {
-  const [sku, setSku] = useState(skus[0]);
-  const [warehouse, setWarehouse] = useState(warehouses[0]);
+export default function StockMovements() {
   const [range, setRange] = useState<DateRange>({
     from: "2026-12-01",
     to: "2026-12-07",
@@ -96,7 +104,12 @@ export default function StockCard() {
     .reduce((sum, m) => sum - m.quantity, 0);
 
   const columns: Column<Movement>[] = [
-    { key: "date", label: "Tanggal" },
+    {
+      key: "date",
+      label: "Tanggal",
+      value: (row) => `${row.date} ${row.time}`,
+      render: (row) => `${row.date} ${row.time}`,
+    },
     { key: "reference", label: "Referensi" },
     {
       key: "kind",
@@ -137,34 +150,25 @@ export default function StockCard() {
     { label: "Saldo awal", value: 100 },
     { label: "Total masuk", value: totalIn },
     { label: "Total keluar", value: totalOut },
-    { label: "Saldo akhir", value: movements[movements.length - 1].balance },
+    { label: "Saldo akhir", value: movements[0].balance },
   ];
 
   return (
     <div className="w-full p-6">
       <PageHeader
-        title="Kartu Stok"
-        description="Riwayat pergerakan stok per SKU."
+        title="Pergerakan Stok"
+        description={`Riwayat pergerakan ${sku} di ${warehouse}.`}
+        actions={
+          <Link
+            href="/app/persediaan/saldo-stok"
+            className="inline-flex items-center gap-1 text-sm text-gray-600 hover:underline"
+          >
+            <Icon name="chevronLeft" /> Kembali ke Saldo Stok
+          </Link>
+        }
       />
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1 text-sm">
-          SKU
-          <SearchableSelect
-            options={skus}
-            value={sku}
-            onChange={setSku}
-            className="min-w-64"
-          />
-        </div>
-        <div className="flex flex-col gap-1 text-sm">
-          Gudang
-          <SearchableSelect
-            options={warehouses}
-            value={warehouse}
-            onChange={setWarehouse}
-          />
-        </div>
         <div className="flex flex-col gap-1 text-sm">
           Periode
           <DateRangePicker value={range} onChange={setRange} />
@@ -200,10 +204,10 @@ export default function StockCard() {
         }}
         rowKey={(row) => row.id}
         searchPlaceholder="Cari referensi atau keterangan…"
-        exportName="kartu-stok"
+        exportName="pergerakan-stok"
       />
     </div>
   );
 }
 
-StockCard.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;
+StockMovements.layout = (page: ReactNode) => <AuthLayout>{page}</AuthLayout>;

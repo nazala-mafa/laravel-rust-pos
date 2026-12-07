@@ -25,7 +25,7 @@ Titik awal yang disarankan:
 
 ## Status
 
-Tahap awal. Master data persediaan sudah ada: produk multi-SKU, kategori, satuan, gudang, serta pratinjau Kartu Stok dan Rekonsiliasi Persediaan. Modul akuntansi, penjualan, dan pembelian mengikuti [roadmap](docs/business/02-roadmap.md).
+Tahap awal. Master data persediaan sudah ada: produk multi-SKU, kategori, satuan, gudang, serta pratinjau Saldo Stok (dengan detail pergerakan stok) dan Rekonsiliasi Persediaan. Modul akuntansi, penjualan, dan pembelian mengikuti [roadmap](docs/business/02-roadmap.md).
 
 ## Menjalankan
 

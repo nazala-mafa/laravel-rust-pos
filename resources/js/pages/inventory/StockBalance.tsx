@@ -1,7 +1,9 @@
 import DataTable, { type Column } from "@/components/DataTable";
 import PageHeader from "@/components/PageHeader";
 import SearchableSelect from "@/components/SearchableSelect";
+import Icon from "@/components/Icon";
 import { formatDecimal } from "@/lib/number";
+import { Link } from "@inertiajs/react";
 import { useState, type ReactNode } from "react";
 
 import AuthLayout from "../../layouts/AuthLayout";
@@ -143,6 +145,23 @@ export default function StockBalance() {
           </span>
         );
       },
+    },
+    {
+      key: "actions",
+      label: "",
+      fixed: true,
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          <Link
+            href={`/app/persediaan/saldo-stok/pergerakan?sku=${encodeURIComponent(row.sku)}&gudang=${encodeURIComponent(row.warehouse)}`}
+            aria-label="Detail pergerakan"
+            title="Detail pergerakan"
+            className="hover-tint rounded p-1.5 text-gray-500"
+          >
+            <Icon name="eye" />
+          </Link>
+        </div>
+      ),
     },
   ];
 
