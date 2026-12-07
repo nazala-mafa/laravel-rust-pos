@@ -199,3 +199,31 @@ pub async fn account_mappings() -> Page {
 pub async fn ledger() -> Page {
     inertia::render("ledger/Index", props! {})
 }
+
+pub async fn trial_balance() -> Page {
+    inertia::render("trial_balance/Index", props! {})
+}
+
+pub async fn income_statement() -> Page {
+    inertia::render("income_statement/Index", props! {})
+}
+
+pub async fn balance_sheet() -> Page {
+    inertia::render("balance_sheet/Index", props! {})
+}
+
+pub async fn cash_flow() -> Page {
+    inertia::render("cash_flow/Index", props! {})
+}
+
+pub async fn report_reconciliation() -> Page {
+    inertia::render("report_reconciliation/Index", props! {})
+}
+
+pub async fn period_close() -> Page {
+    inertia::render("period_close/Index", props! {})
+}
+
+pub async fn audit_trail() -> Page {
+    inertia::render("audit_trail/Index", props! {})
+}

@@ -77,6 +77,13 @@ pub fn routes(route: &mut Router) {
         route.get("/app/akuntansi/aturan-posting", pages::posting_rules);
         route.get("/app/akuntansi/pemetaan-akun", pages::account_mappings);
         route.get("/app/akuntansi/buku-besar", pages::ledger);
+        route.get("/app/laporan/neraca-saldo", pages::trial_balance);
+        route.get("/app/laporan/laba-rugi", pages::income_statement);
+        route.get("/app/laporan/neraca", pages::balance_sheet);
+        route.get("/app/laporan/arus-kas", pages::cash_flow);
+        route.get("/app/laporan/rekonsiliasi", pages::report_reconciliation);
+        route.get("/app/laporan/tutup-periode", pages::period_close);
+        route.get("/app/laporan/audit-trail", pages::audit_trail);
         route.get("/app/{module}/{menu}", pages::show);
     });
 
