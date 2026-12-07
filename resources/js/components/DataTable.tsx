@@ -2,6 +2,7 @@ import { exportCsv, exportExcel } from '@/lib/export';
 import { Link, router } from '@inertiajs/react';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import Icon from '@/components/Icon';
 import Dropdown, { DropdownCheckbox, DropdownItem } from '@/components/Dropdown';
 
 export interface Column<T> {
@@ -112,19 +113,37 @@ export default function DataTable<T>({
     return (
         <div className="w-full">
             <div className="mb-3 flex items-center justify-between gap-3">
-                <input
-                    type="search"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder={searchPlaceholder}
-                    className="w-full max-w-xs rounded-md border bg-surface px-3 py-2 text-sm"
-                />
+                <div className="relative w-full max-w-xs">
+                    <Icon
+                        name="search"
+                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-400"
+                    />
+                    <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder={searchPlaceholder}
+                        aria-label={searchPlaceholder}
+                        className="w-full rounded-md border bg-surface py-2 pr-8 pl-9 text-sm [&::-webkit-search-cancel-button]:appearance-none"
+                    />
+                    {search && (
+                        <button
+                            type="button"
+                            onClick={() => setSearch('')}
+                            aria-label="Hapus pencarian"
+                            className="hover-tint absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-gray-400"
+                        >
+                            <Icon name="x" />
+                        </button>
+                    )}
+                </div>
 
                 <div className="flex gap-2">
-                    <Dropdown label="Ekspor" width="w-36">
+                    <Dropdown label="Ekspor" icon="download" width="w-40">
                         {(close) => (
                             <>
                                 <DropdownItem
+                                    icon="file"
                                     onClick={() => {
                                         close();
                                         runExport(exportCsv);
@@ -133,6 +152,7 @@ export default function DataTable<T>({
                                     CSV
                                 </DropdownItem>
                                 <DropdownItem
+                                    icon="sheet"
                                     onClick={() => {
                                         close();
                                         runExport(exportExcel);
@@ -144,7 +164,7 @@ export default function DataTable<T>({
                         )}
                     </Dropdown>
 
-                    <Dropdown label="Kolom" width="w-48">
+                    <Dropdown label="Kolom" icon="columns" width="w-48">
                         {columns
                             .filter((c) => !c.fixed)
                             .map((c) => (
@@ -156,29 +176,61 @@ export default function DataTable<T>({
                                 />
                             ))}
                     </Dropdown>
+
+                    <Dropdown label={`${paginator.per_page} / halaman`} icon="list" width="w-36">
+                        {(close) =>
+                            [...new Set([...PER_PAGE_OPTIONS, paginator.per_page])]
+                                .sort((a, b) => a - b)
+                                .map((option) => (
+                                    <DropdownItem
+                                        key={option}
+                                        selected={option === paginator.per_page}
+                                        onClick={() => {
+                                            close();
+                                            changePerPage(option);
+                                        }}
+                                    >
+                                        {option} data
+                                    </DropdownItem>
+                                ))
+                        }
+                    </Dropdown>
                 </div>
             </div>
 
             <div className="overflow-x-auto rounded-md border bg-surface">
                 <table className="w-full text-left text-sm">
-                    <thead className="border-b bg-gray-50">
+                    <thead className="sticky top-0 border-b bg-gray-50">
                         <tr>
                             {visible.map((c) => {
                                 const orderable = !c.fixed && c.sortable !== false;
                                 const active = sort?.key === c.key;
 
                                 return (
-                                    <th key={c.key} className="px-4 py-2 font-medium whitespace-nowrap">
+                                    <th
+                                        key={c.key}
+                                        aria-sort={
+                                            active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+                                        }
+                                        className="px-4 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-gray-600 uppercase"
+                                    >
                                         {orderable ? (
                                             <button
                                                 type="button"
                                                 onClick={() => toggleSort(c.key)}
-                                                className="flex items-center gap-1"
+                                                className="hover-tint -mx-1.5 flex items-center gap-1 rounded px-1.5 py-0.5 uppercase"
                                             >
                                                 {c.label}
-                                                <span className={active ? 'text-gray-900' : 'text-gray-300'}>
-                                                    {active ? (sort.dir === 'asc' ? '↑' : '↓') : '↕'}
-                                                </span>
+                                                <Icon
+                                                    name={
+                                                        active
+                                                            ? sort.dir === 'asc'
+                                                                ? 'arrowUp'
+                                                                : 'arrowDown'
+                                                            : 'arrowUpDown'
+                                                    }
+                                                    className={`size-3.5 ${active ? 'text-teal-700' : 'text-gray-300'}`}
+                                                />
                                             </button>
                                         ) : (
                                             c.label
@@ -190,7 +242,7 @@ export default function DataTable<T>({
                     </thead>
                     <tbody>
                         {shown.map((row) => (
-                            <tr key={rowKey(row)} className="hover-row border-b last:border-0">
+                            <tr key={rowKey(row)} className="hover-row border-b even:bg-gray-50/50 last:border-0">
                                 {visible.map((c) => (
                                     <td key={c.key} className="px-4 py-2">
                                         {c.render ? c.render(row) : String(valueOf(c, row) ?? '')}
@@ -200,8 +252,9 @@ export default function DataTable<T>({
                         ))}
                         {shown.length === 0 && (
                             <tr>
-                                <td colSpan={visible.length} className="px-4 py-6 text-center text-gray-500">
-                                    Tidak ada data.
+                                <td colSpan={visible.length} className="px-4 py-12 text-center text-gray-500">
+                                    <Icon name="inbox" className="mx-auto mb-2 size-8 text-gray-300" />
+                                    {search.trim() ? `Tidak ada hasil untuk “${search.trim()}”.` : 'Tidak ada data.'}
                                 </td>
                             </tr>
                         )}
@@ -210,56 +263,47 @@ export default function DataTable<T>({
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600">
-                <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2">
-                        Tampilkan
-                        <Dropdown label={paginator.per_page} align="left" up width="w-24">
-                            {(close) =>
-                                [...new Set([...PER_PAGE_OPTIONS, paginator.per_page])]
-                                    .sort((a, b) => a - b)
-                                    .map((option) => (
-                                        <DropdownItem
-                                            key={option}
-                                            selected={option === paginator.per_page}
-                                            onClick={() => {
-                                                close();
-                                                changePerPage(option);
-                                            }}
-                                        >
-                                            {option}
-                                        </DropdownItem>
-                                    ))
-                            }
-                        </Dropdown>
-                        data
-                    </label>
-                    <p>
-                        {search.trim()
-                            ? `Menampilkan ${shown.length} dari ${rows.length} data di halaman ini (total ${paginator.total} data)`
-                            : paginator.total === 0
-                              ? 'Tidak ada data'
-                              : `Menampilkan ${paginator.from}–${paginator.to} dari ${paginator.total} data`}
-                    </p>
-                </div>
+                <p>
+                    {search.trim()
+                        ? `Menampilkan ${shown.length} dari ${rows.length} data di halaman ini (total ${paginator.total} data)`
+                        : paginator.total === 0
+                          ? 'Tidak ada data'
+                          : `Menampilkan ${paginator.from}–${paginator.to} dari ${paginator.total} data`}
+                </p>
 
-                <nav className="flex gap-2">
-                    {paginator.links.map((link, index) =>
-                        link.url ? (
-                            <Link
-                                key={index}
-                                href={link.url}
-                                className={`hover-tint rounded px-2 py-1 ${link.active ? 'bg-teal-50 font-bold text-teal-800' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ) : (
-                            <span
-                                key={index}
-                                className="px-2 py-1 text-gray-400"
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ),
-                    )}
-                </nav>
+                <div className="flex flex-wrap items-center gap-4">
+                    <nav aria-label="Halaman" className="flex items-center gap-1">
+                        {paginator.links.map((link, index) => {
+                            const edge =
+                                index === 0
+                                    ? 'chevronLeft'
+                                    : index === paginator.links.length - 1
+                                      ? 'chevronRight'
+                                      : null;
+                            const base = 'flex min-w-8 items-center justify-center rounded px-2 py-1';
+                            const content = edge ? (
+                                <Icon name={edge} aria-label={edge === 'chevronLeft' ? 'Sebelumnya' : 'Berikutnya'} />
+                            ) : (
+                                <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                            );
+
+                            return link.url ? (
+                                <Link
+                                    key={index}
+                                    href={link.url}
+                                    preserveScroll
+                                    className={`hover-tint ${base} ${link.active ? 'bg-teal-100 font-semibold text-teal-800' : ''}`}
+                                >
+                                    {content}
+                                </Link>
+                            ) : (
+                                <span key={index} className={`${base} text-gray-300`}>
+                                    {content}
+                                </span>
+                            );
+                        })}
+                    </nav>
+                </div>
             </div>
         </div>
     );

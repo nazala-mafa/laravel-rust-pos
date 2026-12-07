@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import { formatDecimal } from '@/lib/number';
 import { Link, router } from '@inertiajs/react';
@@ -25,16 +26,12 @@ export default function Index({ products }: Props) {
     };
 
     const columns: Column<Product>[] = [
+        { key: 'name', label: 'Nama' },
         {
-            key: 'name',
-            label: 'Nama',
-            render: (product) => (
-                <Link href={`/products/${product.id}`} className="underline">
-                    {product.name}
-                </Link>
-            ),
+            key: 'price',
+            label: 'Harga',
+            render: (product) => formatDecimal(product.price),
         },
-        { key: 'price', label: 'Harga', render: (product) => formatDecimal(product.price) },
         { key: 'stock', label: 'Stok' },
         {
             key: 'categories',
@@ -46,10 +43,31 @@ export default function Index({ products }: Props) {
             label: '',
             fixed: true,
             render: (product) => (
-                <div className="flex justify-end gap-3">
-                    <Link href={`/products/${product.id}/edit`}>Ubah</Link>
-                    <button type="button" onClick={() => destroy(product)} className="text-red-600">
-                        Hapus
+                <div className="flex justify-end gap-1">
+                    <Link
+                        href={`/products/${product.id}`}
+                        aria-label="Detail"
+                        title="Detail"
+                        className="hover-tint rounded p-1.5 text-gray-500"
+                    >
+                        <Icon name="eye" />
+                    </Link>
+                    <Link
+                        href={`/products/${product.id}/edit`}
+                        aria-label="Ubah"
+                        title="Ubah"
+                        className="hover-tint rounded p-1.5 text-gray-500"
+                    >
+                        <Icon name="pencil" />
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={() => destroy(product)}
+                        aria-label="Hapus"
+                        title="Hapus"
+                        className="rounded p-1.5 text-red-600 transition-colors hover:bg-red-50"
+                    >
+                        <Icon name="trash" />
                     </button>
                 </div>
             ),

@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import DataTable, { type Column, type Paginator } from '@/components/DataTable';
 import { Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
@@ -22,25 +23,38 @@ export default function Index({ users }: Props) {
     };
 
     const columns: Column<User>[] = [
-        {
-            key: 'name',
-            label: 'Nama',
-            render: (user) => (
-                <Link href={`/users/${user.id}`} className="underline">
-                    {user.name}
-                </Link>
-            ),
-        },
+        { key: 'name', label: 'Nama' },
         { key: 'email', label: 'Email' },
         {
             key: 'actions',
             label: '',
             fixed: true,
             render: (user) => (
-                <div className="flex justify-end gap-3">
-                    <Link href={`/users/${user.id}/edit`}>Ubah</Link>
-                    <button type="button" onClick={() => destroy(user)} className="text-red-600">
-                        Hapus
+                <div className="flex justify-end gap-1">
+                    <Link
+                        href={`/users/${user.id}`}
+                        aria-label="Detail"
+                        title="Detail"
+                        className="hover-tint rounded p-1.5 text-gray-500"
+                    >
+                        <Icon name="eye" />
+                    </Link>
+                    <Link
+                        href={`/users/${user.id}/edit`}
+                        aria-label="Ubah"
+                        title="Ubah"
+                        className="hover-tint rounded p-1.5 text-gray-500"
+                    >
+                        <Icon name="pencil" />
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={() => destroy(user)}
+                        aria-label="Hapus"
+                        title="Hapus"
+                        className="rounded p-1.5 text-red-600 transition-colors hover:bg-red-50"
+                    >
+                        <Icon name="trash" />
                     </button>
                 </div>
             ),
