@@ -163,3 +163,39 @@ pub async fn supplier_payments_create() -> Page {
 pub async fn payables() -> Page {
     inertia::render("payables/Index", props! {})
 }
+
+pub async fn journals() -> Page {
+    inertia::render("journals/Index", props! {})
+}
+
+pub async fn journals_create() -> Page {
+    inertia::render("journals/Create", props! {})
+}
+
+pub async fn journals_show() -> Page {
+    inertia::render("journals/Show", props! {})
+}
+
+pub async fn posting_events() -> Page {
+    inertia::render("posting_events/Index", props! {})
+}
+
+pub async fn accounts() -> Page {
+    inertia::render("accounts/Index", props! {})
+}
+
+pub async fn accounting_periods() -> Page {
+    inertia::render("accounting_periods/Index", props! {})
+}
+
+pub async fn posting_rules() -> Page {
+    inertia::render("posting_rules/Index", props! {})
+}
+
+pub async fn account_mappings() -> Page {
+    inertia::render("account_mappings/Index", props! {})
+}
+
+pub async fn ledger() -> Page {
+    inertia::render("ledger/Index", props! {})
+}

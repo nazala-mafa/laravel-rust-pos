@@ -68,6 +68,15 @@ pub fn routes(route: &mut Router) {
         route.get("/app/pembelian/pemasok", pages::suppliers);
         route.get("/app/pembelian/pemasok/baru", pages::suppliers_create);
         route.get("/app/pembelian/pemasok/ubah", pages::suppliers_edit);
+        route.get("/app/akuntansi/jurnal", pages::journals);
+        route.get("/app/akuntansi/jurnal/baru", pages::journals_create);
+        route.get("/app/akuntansi/jurnal/lihat", pages::journals_show);
+        route.get("/app/akuntansi/peristiwa-posting", pages::posting_events);
+        route.get("/app/akuntansi/chart-of-accounts", pages::accounts);
+        route.get("/app/akuntansi/periode-akuntansi", pages::accounting_periods);
+        route.get("/app/akuntansi/aturan-posting", pages::posting_rules);
+        route.get("/app/akuntansi/pemetaan-akun", pages::account_mappings);
+        route.get("/app/akuntansi/buku-besar", pages::ledger);
         route.get("/app/{module}/{menu}", pages::show);
     });
 
