@@ -84,6 +84,8 @@ pub fn routes(route: &mut Router) {
         route.get("/app/laporan/rekonsiliasi", pages::report_reconciliation);
         route.get("/app/laporan/tutup-periode", pages::period_close);
         route.get("/app/laporan/audit-trail", pages::audit_trail);
+        route.get("/app/pengaturan/peran-dan-izin", pages::roles);
+        route.get("/app/pengaturan/profil", pages::profile);
         route.get("/app/{module}/{menu}", pages::show);
     });
 

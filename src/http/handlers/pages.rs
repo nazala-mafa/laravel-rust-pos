@@ -227,3 +227,11 @@ pub async fn period_close() -> Page {
 pub async fn audit_trail() -> Page {
     inertia::render("audit_trail/Index", props! {})
 }
+
+pub async fn roles() -> Page {
+    inertia::render("roles/Index", props! {})
+}
+
+pub async fn profile() -> Page {
+    inertia::render("profile/Index", props! {})
+}
