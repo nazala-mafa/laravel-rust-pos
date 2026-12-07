@@ -47,3 +47,23 @@ pub async fn damaged_goods_create() -> Page {
 pub async fn damaged_goods_edit() -> Page {
     inertia::render("damaged_goods/Edit", props! {})
 }
+
+pub async fn customers() -> Page {
+    inertia::render("customers/Index", props! {})
+}
+
+pub async fn customers_create() -> Page {
+    inertia::render("customers/Create", props! {})
+}
+
+pub async fn customers_edit() -> Page {
+    inertia::render("customers/Edit", props! {})
+}
+
+pub async fn sales_pricing() -> Page {
+    inertia::render("sales_pricing/Index", props! {})
+}
+
+pub async fn sales_payments() -> Page {
+    inertia::render("sales_payments/Index", props! {})
+}

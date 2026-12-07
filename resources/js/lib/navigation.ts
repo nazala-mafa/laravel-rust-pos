@@ -220,18 +220,21 @@ export const modules: Module[] = [
                         href: app('penjualan', 'pelanggan'),
                         description: 'Pelanggan, kelompok pelanggan, dan Credit Limit.',
                         features: ['Kelola pelanggan', 'Kelompok pelanggan', 'Credit Limit'],
+                        built: true,
                     },
                     {
                         label: 'Harga dan Pajak',
                         href: app('penjualan', 'harga-dan-pajak'),
                         description: 'Price Lists, Sales Taxes, dan Payment Terms.',
                         features: ['Price List + item', 'Pajak penjualan', 'Tempo bayar'],
+                        built: true,
                     },
                     {
                         label: 'Pembayaran dan Retur',
                         href: app('penjualan', 'pembayaran-dan-retur'),
                         description: 'Metode pembayaran dan alasan retur.',
                         features: ['Payment Methods', 'Sales Return Reasons'],
+                        built: true,
                     },
                     {
                         label: 'Aturan Harga',

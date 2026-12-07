@@ -36,6 +36,11 @@ pub fn routes(route: &mut Router) {
         route.get("/app/persediaan/saldo-stok", pages::stock_balance);
         route.get("/app/persediaan/saldo-stok/pergerakan", pages::stock_movements);
         route.get("/app/persediaan/rekonsiliasi", pages::inventory_reconciliation);
+        route.get("/app/penjualan/pelanggan", pages::customers);
+        route.get("/app/penjualan/pelanggan/baru", pages::customers_create);
+        route.get("/app/penjualan/pelanggan/ubah", pages::customers_edit);
+        route.get("/app/penjualan/harga-dan-pajak", pages::sales_pricing);
+        route.get("/app/penjualan/pembayaran-dan-retur", pages::sales_payments);
         route.get("/app/{module}/{menu}", pages::show);
     });
 
