@@ -7,93 +7,10 @@ import { Link } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import AuthLayout from '../../layouts/AuthLayout';
-
-// Pratinjau UI dengan data contoh; belum terhubung ke stock_balances.
-type Status = 'Aman' | 'Menipis' | 'Habis' | 'Dihitung ulang';
-
-interface Balance {
-    id: number;
-    sku: string;
-    product: string;
-    warehouse: string;
-    unit: string;
-    quantity: number;
-    minimum: number;
-    recalculating: boolean;
-}
-
-const balances: Balance[] = [
-    {
-        id: 1,
-        sku: 'KPS-001-M',
-        product: 'Kaos Polos M',
-        warehouse: 'Gudang Utama',
-        unit: 'pcs',
-        quantity: 120,
-        minimum: 30,
-        recalculating: false,
-    },
-    {
-        id: 2,
-        sku: 'KPS-001-L',
-        product: 'Kaos Polos L',
-        warehouse: 'Gudang Utama',
-        unit: 'pcs',
-        quantity: 18,
-        minimum: 30,
-        recalculating: false,
-    },
-    {
-        id: 3,
-        sku: 'JNS-014-32',
-        product: 'Celana Jeans 32',
-        warehouse: 'Gudang Utama',
-        unit: 'pcs',
-        quantity: 45,
-        minimum: 20,
-        recalculating: true,
-    },
-    {
-        id: 4,
-        sku: 'JNS-014-32',
-        product: 'Celana Jeans 32',
-        warehouse: 'Gudang Cabang',
-        unit: 'pcs',
-        quantity: 12,
-        minimum: 10,
-        recalculating: false,
-    },
-    {
-        id: 5,
-        sku: 'TAS-203',
-        product: 'Tas Ransel',
-        warehouse: 'Gudang Cabang',
-        unit: 'pcs',
-        quantity: 0,
-        minimum: 5,
-        recalculating: false,
-    },
-    {
-        id: 6,
-        sku: 'KRD-500',
-        product: 'Kardus 50x40',
-        warehouse: 'Gudang Utama',
-        unit: 'lembar',
-        quantity: 1500.5,
-        minimum: 200,
-        recalculating: false,
-    },
-];
+import { balances, statusOf, type Balance, type Status } from './data';
 
 const warehouses = ['Semua gudang', 'Gudang Utama', 'Gudang Cabang'];
 const statuses = ['Semua status', 'Aman', 'Menipis', 'Habis', 'Dihitung ulang'];
-
-function statusOf(row: Balance): Status {
-    if (row.recalculating) return 'Dihitung ulang';
-    if (row.quantity <= 0) return 'Habis';
-    if (row.quantity < row.minimum) return 'Menipis';
-    return 'Aman';
-}
 
 const statusStyle: Record<Status, string> = {
     Aman: 'bg-teal-50 text-teal-800',
