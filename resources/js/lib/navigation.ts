@@ -271,25 +271,29 @@ export const modules: Module[] = [
                         label: 'Penerimaan Barang',
                         href: app('pembelian', 'penerimaan-barang'),
                         description: 'Penerimaan barang dari pemasok.',
-                        features: ['Biaya masuk eksplisit', 'Stok bertambah'],
+                        features: ['Biaya masuk eksplisit', 'Stok bertambah', 'Ubah dan hapus'],
+                        built: true,
                     },
                     {
                         label: 'Faktur Pemasok',
                         href: app('pembelian', 'faktur-pemasok'),
                         description: 'Faktur dari pemasok.',
-                        features: ['Catat faktur'],
+                        features: ['Catat faktur', 'Pilih penerimaan', 'Pajak dan tempo bayar'],
+                        built: true,
                     },
                     {
                         label: 'Pembayaran Pemasok',
                         href: app('pembelian', 'pembayaran-pemasok'),
                         description: 'Pembayaran ke pemasok.',
-                        features: ['Catat pembayaran'],
+                        features: ['Catat pembayaran', 'Pilih metode bayar'],
+                        built: true,
                     },
                     {
                         label: 'Utang',
                         href: app('pembelian', 'utang'),
                         description: 'Utang per pemasok.',
-                        features: ['Ringkasan per pemasok'],
+                        features: ['Ringkasan per pemasok', 'Umur utang'],
+                        built: true,
                     },
                 ],
             },
@@ -300,7 +304,8 @@ export const modules: Module[] = [
                         label: 'Pemasok',
                         href: app('pembelian', 'pemasok'),
                         description: 'Daftar pemasok.',
-                        features: ['Kelola pemasok'],
+                        features: ['Kelola pemasok', 'Kategori pemasok', 'Tempo bayar bawaan'],
+                        built: true,
                     },
                 ],
             },
@@ -416,5 +421,9 @@ export function findCurrent(url: string) {
             }
         }
     }
-    return { module: modules[0], group: modules[0].groups[0], menu: modules[0].groups[0].menus[0] };
+    return {
+        module: modules[0],
+        group: modules[0].groups[0],
+        menu: modules[0].groups[0].menus[0],
+    };
 }

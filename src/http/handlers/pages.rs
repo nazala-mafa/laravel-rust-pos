@@ -115,3 +115,51 @@ pub async fn sales_returns_create() -> Page {
 pub async fn receivables() -> Page {
     inertia::render("receivables/Index", props! {})
 }
+
+pub async fn suppliers() -> Page {
+    inertia::render("suppliers/Index", props! {})
+}
+
+pub async fn suppliers_create() -> Page {
+    inertia::render("suppliers/Create", props! {})
+}
+
+pub async fn suppliers_edit() -> Page {
+    inertia::render("suppliers/Edit", props! {})
+}
+
+pub async fn goods_receipts() -> Page {
+    inertia::render("goods_receipts/Index", props! {})
+}
+
+pub async fn goods_receipts_create() -> Page {
+    inertia::render("goods_receipts/Create", props! {})
+}
+
+pub async fn goods_receipts_edit() -> Page {
+    inertia::render("goods_receipts/Edit", props! {})
+}
+
+pub async fn supplier_invoices() -> Page {
+    inertia::render("supplier_invoices/Index", props! {})
+}
+
+pub async fn supplier_invoices_create() -> Page {
+    inertia::render("supplier_invoices/Create", props! {})
+}
+
+pub async fn supplier_invoices_show() -> Page {
+    inertia::render("supplier_invoices/Show", props! {})
+}
+
+pub async fn supplier_payments() -> Page {
+    inertia::render("supplier_payments/Index", props! {})
+}
+
+pub async fn supplier_payments_create() -> Page {
+    inertia::render("supplier_payments/Create", props! {})
+}
+
+pub async fn payables() -> Page {
+    inertia::render("payables/Index", props! {})
+}

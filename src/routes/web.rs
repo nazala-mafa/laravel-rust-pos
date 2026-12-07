@@ -53,6 +53,21 @@ pub fn routes(route: &mut Router) {
         route.get("/app/penjualan/retur-penjualan/baru", pages::sales_returns_create);
         route.get("/app/penjualan/retur-penjualan/ubah", pages::sales_returns_edit);
         route.get("/app/penjualan/piutang", pages::receivables);
+        route.get("/app/pembelian/penerimaan-barang", pages::goods_receipts);
+        route.get("/app/pembelian/penerimaan-barang/baru", pages::goods_receipts_create);
+        route.get("/app/pembelian/penerimaan-barang/ubah", pages::goods_receipts_edit);
+        route.get("/app/pembelian/faktur-pemasok", pages::supplier_invoices);
+        route.get("/app/pembelian/faktur-pemasok/baru", pages::supplier_invoices_create);
+        route.get("/app/pembelian/faktur-pemasok/lihat", pages::supplier_invoices_show);
+        route.get("/app/pembelian/pembayaran-pemasok", pages::supplier_payments);
+        route.get(
+            "/app/pembelian/pembayaran-pemasok/baru",
+            pages::supplier_payments_create,
+        );
+        route.get("/app/pembelian/utang", pages::payables);
+        route.get("/app/pembelian/pemasok", pages::suppliers);
+        route.get("/app/pembelian/pemasok/baru", pages::suppliers_create);
+        route.get("/app/pembelian/pemasok/ubah", pages::suppliers_edit);
         route.get("/app/{module}/{menu}", pages::show);
     });
 

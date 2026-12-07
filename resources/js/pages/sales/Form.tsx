@@ -319,7 +319,7 @@ export default function Form({ sale }: { sale?: Sale }) {
                                                         onClick={() => setRows(rows.filter((r) => r.key !== row.key))}
                                                         aria-label="Hapus baris"
                                                         title="Hapus"
-                                                        className="hover-tint rounded p-1.5 text-red-600"
+                                                        className="hover-tint flex h-[42px] w-[42px] items-center justify-center rounded border text-red-600"
                                                     >
                                                         <Icon name="trash" />
                                                     </button>
