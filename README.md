@@ -1,34 +1,53 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Selaras POS
 
-## About Laravel
+Aplikasi POS dengan akuntansi terintegrasi. Setiap transaksi operasional (persediaan, penjualan, pembelian) otomatis menghasilkan jurnal lewat posting engine.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+Dibangun dengan [Laravel for Rust](https://laravel.com/rust/docs), Inertia, React, TypeScript, dan Tailwind.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Dokumentasi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Dokumentasi lengkap ada di [docs/](docs/README.md), dipisah menurut pembaca:
 
-## Learning Laravel
+| Folder | Pembaca | Isi |
+|---|---|---|
+| [docs/business/](docs/business/) | Pemilik bisnis, akuntan, product owner | Visi, roadmap, aturan akuntansi, modul operasional, laporan |
+| [docs/technical/](docs/technical/) | Developer, arsitek | Arsitektur, posting engine, desain database, domain master data |
+| [docs/requirements/](docs/requirements/README.md) | Pemilik produk, akuntan, penguji | PRD, FSD, NFR, struktur menu |
+| [docs/brand/](docs/brand/README.md) | Pemilik produk, desainer | Nama, positioning, identitas visual |
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+Titik awal yang disarankan:
 
-## Code of Conduct
+- [Visi dan Ruang Lingkup](docs/business/01-visi-dan-ruang-lingkup.md)
+- [Roadmap](docs/business/02-roadmap.md)
+- [Arsitektur Accounting Core](docs/technical/01-arsitektur-accounting-core.md)
+- [Desain Database](docs/technical/03-desain-database.md)
+- [PRD](docs/requirements/01-prd-product-requirements.md)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Status
 
-## Security Vulnerabilities
+Tahap awal. Master data persediaan sudah ada: produk multi-SKU, kategori, satuan, gudang, serta pratinjau Kartu Stok dan Rekonsiliasi Persediaan. Modul akuntansi, penjualan, dan pembelian mengikuti [roadmap](docs/business/02-roadmap.md).
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+## Menjalankan
 
-## License
+```bash
+npm install
+npm run build        # build aset frontend
+laravel migrate      # atau: cargo run -- migrate
+cargo run            # jalankan aplikasi
+```
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Perintah Pengembangan
+
+| Perintah | Fungsi |
+|---|---|
+| `cargo test` | Jalankan test |
+| `cargo clippy --all-targets` | Lint Rust |
+| `cargo fmt` | Format Rust |
+| `npm run types:check` | Typecheck frontend |
+| `npm run check` | Lint dan format frontend |
+
+Panduan framework: [dokumentasi Laravel for Rust](https://laravel.com/rust/docs), mulai dari [panduan instalasi](https://laravel.com/rust/docs/installation).
+
+## Lisensi
+
+Berlisensi [MIT](LICENSE.md).
