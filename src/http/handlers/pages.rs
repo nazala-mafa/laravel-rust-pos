@@ -23,3 +23,27 @@ pub async fn stock_card() -> Page {
 pub async fn stock_balance() -> Page {
     inertia::render("inventory/StockBalance", props! {})
 }
+
+pub async fn stock_adjustments() -> Page {
+    inertia::render("stock_adjustments/Index", props! {})
+}
+
+pub async fn stock_adjustments_create() -> Page {
+    inertia::render("stock_adjustments/Create", props! {})
+}
+
+pub async fn stock_adjustments_edit() -> Page {
+    inertia::render("stock_adjustments/Edit", props! {})
+}
+
+pub async fn damaged_goods() -> Page {
+    inertia::render("damaged_goods/Index", props! {})
+}
+
+pub async fn damaged_goods_create() -> Page {
+    inertia::render("damaged_goods/Create", props! {})
+}
+
+pub async fn damaged_goods_edit() -> Page {
+    inertia::render("damaged_goods/Edit", props! {})
+}

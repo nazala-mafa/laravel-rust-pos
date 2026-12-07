@@ -27,6 +27,12 @@ pub fn routes(route: &mut Router) {
 
         route.get("/app/dashboard", pages::dashboard);
         route.get("/app/desain-sistem", pages::design_system);
+        route.get("/app/persediaan/penyesuaian-stok", pages::stock_adjustments);
+        route.get("/app/persediaan/penyesuaian-stok/baru", pages::stock_adjustments_create);
+        route.get("/app/persediaan/penyesuaian-stok/ubah", pages::stock_adjustments_edit);
+        route.get("/app/persediaan/barang-rusak", pages::damaged_goods);
+        route.get("/app/persediaan/barang-rusak/baru", pages::damaged_goods_create);
+        route.get("/app/persediaan/barang-rusak/ubah", pages::damaged_goods_edit);
         route.get("/app/persediaan/saldo-stok", pages::stock_balance);
         route.get("/app/persediaan/kartu-stok", pages::stock_card);
         route.get("/app/persediaan/rekonsiliasi", pages::inventory_reconciliation);
