@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
+import AppearanceSettings from '@/components/AppearanceSettings';
 import Avatar from '@/components/Avatar';
 import Badge from '@/components/Badge';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -33,7 +34,7 @@ import AuthLayout from '../layouts/AuthLayout';
 const colors = [
     {
         name: 'Primer',
-        token: 'teal-700',
+        token: '--color-primary · teal-700',
         hex: '#0F766E',
         use: 'Logo, tombol utama, tautan, fokus',
         bg: 'bg-teal-700',
@@ -41,7 +42,7 @@ const colors = [
     },
     {
         name: 'Primer tua',
-        token: 'teal-800',
+        token: '--color-primary-hover · teal-800',
         hex: '#115E59',
         use: 'Hover/tekan primer, judul bermerek',
         bg: 'bg-teal-800',
@@ -49,7 +50,7 @@ const colors = [
     },
     {
         name: 'Tint',
-        token: 'teal-50',
+        token: '--color-primary-tint · teal-50',
         hex: '#F0FDFA',
         use: 'Latar hover dan menu aktif',
         bg: 'bg-teal-50',
@@ -57,7 +58,7 @@ const colors = [
     },
     {
         name: 'Aksen',
-        token: 'amber-500',
+        token: '--color-accent · amber-500',
         hex: '#F59E0B',
         use: 'Sorotan tunggal, teks di atasnya #14201F',
         bg: 'bg-amber-500',
@@ -65,7 +66,7 @@ const colors = [
     },
     {
         name: 'Teks',
-        token: 'gray-900',
+        token: '--color-text · gray-900',
         hex: '#111827',
         use: 'Isi dan judul',
         bg: 'bg-gray-900',
@@ -73,7 +74,7 @@ const colors = [
     },
     {
         name: 'Teks redam',
-        token: 'gray-500',
+        token: '--color-text-muted · gray-500',
         hex: '#6B7280',
         use: 'Keterangan, label, placeholder',
         bg: 'bg-gray-500',
@@ -81,7 +82,7 @@ const colors = [
     },
     {
         name: 'Garis',
-        token: 'gray-200',
+        token: '--color-line · gray-200',
         hex: '#E5E7EB',
         use: 'Border kartu, tabel, kontrol',
         bg: 'bg-gray-200',
@@ -89,7 +90,7 @@ const colors = [
     },
     {
         name: 'Latar',
-        token: 'gray-50',
+        token: '--color-surface-muted · gray-50',
         hex: '#F9FAFB',
         use: 'Latar halaman',
         bg: 'bg-gray-50 border',
@@ -97,7 +98,7 @@ const colors = [
     },
     {
         name: 'Bahaya',
-        token: 'red-600',
+        token: '--color-danger · red-600',
         hex: '#DC2626',
         use: 'Hapus, galat validasi',
         bg: 'bg-red-600',
@@ -185,7 +186,16 @@ const sampleCatalog: CatalogItem[] = samples.map((s) => ({
 const groups = [
     {
         title: 'Fondasi',
-        items: ['Merek', 'Warna', 'Tipografi', 'Ikon', 'Lebar konten', 'Mode gelap', 'Interaksi hover'],
+        items: [
+            'Merek',
+            'Warna',
+            'Tipografi',
+            'Ikon',
+            'Lebar konten',
+            'Mode gelap',
+            'Personalisasi tampilan',
+            'Interaksi hover',
+        ],
     },
     {
         title: 'Aksi dan umpan balik',
@@ -265,7 +275,7 @@ export default function DesignSystem() {
 
                         <Section
                             title="Warna"
-                            description="Teal sebagai warna merek; aksen amber hanya untuk satu sorotan."
+                            description="Komponen membaca token semantik (--color-*) yang bersumber dari palet (--palette-*) di app.css; tanpa hex di komponen. Teal bawaan, aksen amber hanya satu sorotan."
                         >
                             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
                                 {colors.map((color) => (
@@ -353,6 +363,13 @@ export default function DesignSystem() {
                                     Coba beralih terang/gelap dan lihat seluruh halaman ini berubah.
                                 </div>
                             </Card>
+                        </Section>
+
+                        <Section
+                            title="Personalisasi tampilan"
+                            description="AppearanceSettings (Pengaturan > Tampilan): font, palet, ukuran, kepadatan, dan mode menimpa token di app.css, tersimpan di peramban. Mencoba di sini mengubah seluruh aplikasi."
+                        >
+                            <AppearanceSettings />
                         </Section>
 
                         <Section title="Interaksi hover" description="Satu standar: latar teal-50 dan teks teal-800.">

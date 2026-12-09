@@ -18,6 +18,55 @@
     --color-line: #eceff1;
     /* Permukaan kartu/menu/input; berubah di mode gelap. */
     --color-surface: #ffffff;
+
+    /* Kelas teal-* membaca palet primer, jadi ganti palet di Pengaturan > Tampilan mengubah seluruh aplikasi. */
+    --color-teal-50: var(--palette-primary-50);
+    --color-teal-100: var(--palette-primary-100);
+    --color-teal-200: var(--palette-primary-200);
+    --color-teal-300: var(--palette-primary-300);
+    --color-teal-400: var(--palette-primary-400);
+    --color-teal-500: var(--palette-primary-500);
+    --color-teal-600: var(--palette-primary-600);
+    --color-teal-700: var(--palette-primary-700);
+    --color-teal-800: var(--palette-primary-800);
+    --color-teal-900: var(--palette-primary-900);
+    --color-teal-950: var(--palette-primary-950);
+
+    /* Satuan jarak: Tailwind menurunkan seluruh padding/gap dari sini (kepadatan). */
+    --spacing: var(--space-unit);
+}
+
+/* Token: lapis 1 palet mentah, lapis 2 semantik. Komponen hanya membaca lapis 2. Profil Selaras. */
+:root {
+    --palette-primary-50: #f0fdfa;
+    --palette-primary-100: #ccfbf1;
+    --palette-primary-200: #99f6e4;
+    --palette-primary-300: #5eead4;
+    --palette-primary-400: #2dd4bf;
+    --palette-primary-500: #14b8a6;
+    --palette-primary-600: #0d9488;
+    --palette-primary-700: #0f766e;
+    --palette-primary-800: #115e59;
+    --palette-primary-900: #134e4a;
+    --palette-primary-950: #042f2e;
+    --palette-amber-500: #f59e0b;
+    --palette-ink: #14201f;
+
+    --color-primary: var(--palette-primary-700);
+    --color-primary-hover: var(--palette-primary-800);
+    --color-primary-ring: var(--palette-primary-600);
+    --color-primary-tint: var(--color-teal-50);
+    --color-primary-tint-ink: var(--color-teal-800);
+    --color-accent: var(--palette-amber-500);
+    --color-accent-ink: var(--palette-ink);
+    --color-text: var(--color-gray-900);
+    --color-text-muted: var(--color-gray-500);
+    --color-surface-muted: var(--color-gray-50);
+    --color-danger: var(--color-red-600);
+    --color-danger-tint: var(--color-red-50);
+
+    --space-unit: 0.25rem;
+    --dur-fast: 120ms;
 }
 
 /* Mode gelap: palet netral dan teal dibalik di sini, jadi kelas yang sudah ada ikut berubah. */
@@ -36,9 +85,9 @@
     --color-gray-700: #cfdcd9;
     --color-gray-800: #e0eae8;
     --color-gray-900: #e6f0ee;
-    --color-teal-50: #0f2e2b;
-    --color-teal-100: #134e4a;
-    --color-teal-800: #5eead4;
+    --color-teal-50: color-mix(in oklab, var(--palette-primary-500) 14%, #0b1514);
+    --color-teal-100: color-mix(in oklab, var(--palette-primary-500) 28%, #0b1514);
+    --color-teal-800: var(--palette-primary-300);
     --color-red-50: #3b1618;
     --color-red-600: #f87171;
 }
@@ -62,26 +111,26 @@
     select:focus,
     textarea:focus {
         outline: none;
-        border-color: var(--color-teal-600);
-        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-teal-600) 18%, transparent);
+        border-color: var(--color-primary-ring);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-ring) 18%, transparent);
     }
 }
 
 /* Standar hover: elemen interaktif berubah ke teal (warna merek, sama dengan menu aktif). */
 @utility hover-tint {
     transition-property: color, background-color;
-    transition-duration: 120ms;
+    transition-duration: var(--dur-fast);
 
     &:hover {
-        background-color: var(--color-teal-50);
-        color: var(--color-teal-800);
+        background-color: var(--color-primary-tint);
+        color: var(--color-primary-tint-ink);
     }
 }
 
 /* Hover untuk baris tabel: hanya latar, teks tidak berubah. */
 @utility hover-row {
     &:hover {
-        background-color: var(--color-teal-50);
+        background-color: var(--color-primary-tint);
     }
 }
 
@@ -97,31 +146,31 @@
     font-size: var(--text-sm);
     cursor: pointer;
     transition-property: color, background-color;
-    transition-duration: 120ms;
+    transition-duration: var(--dur-fast);
 
     &:hover {
-        background-color: var(--color-teal-50);
-        color: var(--color-teal-800);
+        background-color: var(--color-primary-tint);
+        color: var(--color-primary-tint-ink);
     }
 
     &:focus-visible {
         outline: none;
-        border-color: var(--color-teal-600);
-        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-teal-600) 18%, transparent);
+        border-color: var(--color-primary-ring);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-ring) 18%, transparent);
     }
 }
 
 /* Tombol aksi utama (warna merek, tidak berubah di mode gelap). */
 @utility btn-primary {
     border-radius: var(--radius-sm);
-    background-color: #0f766e;
+    background-color: var(--color-primary);
     padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     color: white;
     transition-property: background-color;
-    transition-duration: 120ms;
+    transition-duration: var(--dur-fast);
 
     &:hover:not(:disabled) {
-        background-color: #115e59;
+        background-color: var(--color-primary-hover);
     }
 
     &:disabled {

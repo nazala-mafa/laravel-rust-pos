@@ -12,6 +12,10 @@ pub async fn design_system() -> Page {
     inertia::render("DesignSystem", props! {})
 }
 
+pub async fn appearance() -> Page {
+    inertia::render("settings/Appearance", props! {})
+}
+
 pub async fn inventory_reconciliation() -> Page {
     inertia::render("inventory/Reconciliation", props! {})
 }

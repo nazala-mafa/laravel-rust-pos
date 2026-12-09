@@ -416,6 +416,13 @@ export const modules: Module[] = [
                         features: ['Ubah profil', 'Ubah kata sandi'],
                         built: true,
                     },
+                    {
+                        label: 'Tampilan',
+                        href: app('pengaturan', 'tampilan'),
+                        description: 'Font, warna, ukuran, kepadatan, dan mode.',
+                        features: ['Atur font dan warna', 'Atur ukuran dan kepadatan', 'Mode gelap'],
+                        built: true,
+                    },
                 ],
             },
         ],
